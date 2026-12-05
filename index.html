@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FundsProof — Student Visa Proof-of-Funds Calculator & Seasoning Planner (PKR, INR, BDT)</title>
+<meta name="description" content="Work out YOUR student-visa proof of funds: destination, course length, dependants and city in — the exact figure out, in EUR/GBP/CAD/AUD and in PKR, INR, BDT or NGN, plus the date the money must be in the account.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://fundsproof.pages.dev/">
+<meta property="og:site_name" content="FundsProof">
+<meta property="og:type" content="website">
+<meta property="og:title" content="FundsProof — Student Visa Proof-of-Funds Calculator & Seasoning Planner (PKR, INR, BDT)">
+<meta property="og:description" content="Work out YOUR student-visa proof of funds: destination, course length, dependants and city in — the exact figure out, in EUR/GBP/CAD/AUD and in PKR, INR, BDT or NGN, plus the date the money must be in the account.">
+<meta property="og:url" content="https://fundsproof.pages.dev/">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#F57F17">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "FundsProof", "url": "https://fundsproof.pages.dev/", "description": "Work out YOUR student-visa proof of funds: destination, course length, dependants and city in \u2014 the exact figure out, in EUR/GBP/CAD/AUD and in PKR, INR, BDT or NGN, plus the date the money must be in the account.", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-in">
+    <a class="logo" href="/"><span class="logo-mark"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="16" width="44" height="32" rx="5" stroke="#fff" stroke-width="5" fill="none"/><circle cx="32" cy="32" r="7" stroke="#fff" stroke-width="5" fill="none"/><path d="M16 24h.01M48 40h.01" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg></span>FundsProof</a>
+    <nav class="main-nav" aria-label="Main"><a href="/" aria-current="page">Calculator</a><a href="/seasoning-planner/">Seasoning planner</a><a href="/germany-blocked-account/">Germany</a><a href="/uk-28-day-rule/">UK 28-day rule</a><a href="/2026-change-log/">2026 changes</a><a href="/about/">About</a></nav>
+  </div>
+</header>
+<main class="wrap">
+<section class="hero"><p class="kicker">Student visa money, worked out for you</p><h1>How much money must be in the account? Your number, not a table's.</h1><p class="lede">Every country publishes a figure. None of them is your figure — yours depends on your course length, your city, and who is coming with you. FundsProof does the arithmetic the tables leave to you, then counts backwards to the date the money must land.</p></section>
+<section class="tool" aria-label="Proof of funds calculator">
+<h2>Work out your figure</h2>
+<div class="tool-grid">
+  <div class="field"><label for="fp-dest">Destination</label>
+    <select id="fp-dest">
+      <option value="germany">Germany</option><option value="canada">Canada</option>
+      <option value="uk">United Kingdom</option><option value="france">France</option>
+      <option value="australia">Australia</option><option value="ireland">Ireland</option>
+    </select></div>
+  <div class="field" id="fp-tier-row" style="display:none"><label for="fp-tier">UK study location</label>
+    <select id="fp-tier"><option value="london">London</option><option value="outside">Outside London</option></select></div>
+  <div class="field"><label for="fp-months">Course length (months)</label>
+    <input type="number" id="fp-months" value="12" min="1" max="48"></div>
+  <div class="field"><label for="fp-spouse">Spouse / partner coming?</label>
+    <span><input type="checkbox" id="fp-spouse"> Yes, my spouse is coming</span></div>
+  <div class="field"><label for="fp-children">Children coming</label>
+    <input type="number" id="fp-children" value="0" min="0" max="8"></div>
+  <div class="field" id="fp-school-row" style="display:none"><label for="fp-school">Of those, school-age (Australia)</label>
+    <input type="number" id="fp-school" value="0" min="0" max="8"></div>
+  <div class="field"><label for="fp-tuition">First-year tuition still to pay (destination currency, optional)</label>
+    <input type="number" id="fp-tuition" value="0" min="0"></div>
+  <div class="field"><label for="fp-home">Show the total in</label>
+    <select id="fp-home"><option value="PKR">PKR — Pakistani rupees</option><option value="INR">INR — Indian rupees</option><option value="BDT">BDT — Bangladeshi taka</option><option value="NGN">NGN — Nigerian naira</option><option value="USD">USD — US dollars</option></select></div>
+  <div class="field"><label for="fp-rate"><span id="fp-rate-label">Planning rate</span></label>
+    <input type="number" id="fp-rate" step="any" min="0"></div>
+</div>
+<div class="result" id="fp-result" aria-live="polite"></div>
+</section>
+<script src="/assets/js/tool.js"></script>
+<h2>Then the second question: by when?</h2><p>Having the amount is half the test. The UK wants it held for 28 days in a row; Ireland reads six months of statements; Canada reads four. The <a href="/seasoning-planner/">seasoning planner</a> counts backwards from your application date and tells you the day the money story must begin.</p><h2>The figures, and where each comes from</h2><table class="data"><thead><tr><th>Destination</th><th>The official figure</th><th>Source basis</th></tr></thead><tbody><tr><td>Germany</td><td>€992 a month — €11,904 a year, blocked account</td><td>BAföG-linked rate, unchanged through 2026</td></tr><tr><td>Canada</td><td>CAD 23,448 for one person, first year (family table to 7+)</td><td>IRCC amounts from 1 September 2026</td></tr><tr><td>United Kingdom</td><td>£1,570 a month London / £1,203 outside, up to 9 months</td><td>Statement of Changes HC 584, from 30 November 2026</td></tr><tr><td>France</td><td>€877.50 a month — €10,530 a year</td><td>Decree 2026-526: 47% of the SMIC, from 1 August 2026</td></tr><tr><td>Australia</td><td>A$29,710 a year + A$10,394 partner + A$4,449 per child</td><td>Legislative instrument amounts, from 10 May 2024</td></tr><tr><td>Ireland</td><td>€12,000 a year for living costs</td><td>Irish Immigration guidance, with 6-month statements</td></tr></tbody></table><div class="note-box"><p><strong>The USA is not in the calculator, on purpose.</strong> The US sets no national figure: the amount that rules your F-1 application is the one printed on your Form I-20 by your school. Any site quoting a single 'USA proof of funds' number is inventing it.</p></div><div class="sib-box"><p><strong>Related free tools from the same desk:</strong> <a href="https://web.scholarpath.workers.dev" target="_blank" rel="noopener">ScholarPath</a> — scholarships and eligibility for Pakistani students · <a href="https://paperchain.pages.dev" target="_blank" rel="noopener">PaperChain</a> — the attestation chain builder for your documents · <a href="https://family-rights-atlas.pages.dev" target="_blank" rel="noopener">Family Rights Atlas</a> — can your spouse come, and can they work?</p></div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p><strong>FundsProof</strong> — the student-visa proof-of-funds calculator. Tables tell you a country's figure; FundsProof works out <em>your</em> figure — your course length, your family, your currency — and the date your money must be in the account. An independent planning tool, not a government website.</p>
+    <p class="foot-links"><a href="/">Calculator</a> · <a href="/seasoning-planner/">Seasoning planner</a> · <a href="/canada-proof-of-funds/">Canada</a> · <a href="/australia-funds/">Australia</a> · <a href="/france-877-50/">France</a> · <a href="/cheapest-destinations/">Cheapest doors</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a></p>
+    <p class="foot-note">Planning figures, not immigration advice. Amounts checked on 5 December 2026 against official sources named on each page. Exchange rates shown are editable planning rates, not live rates. The figure your visa office applies on the day you submit is the one that counts.</p>
+  </div>
+</footer>
+</body>
+</html>

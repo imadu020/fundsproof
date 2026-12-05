@@ -1,0 +1,391 @@
+#!/usr/bin/env python3
+"""FundsProof — student-visa proof-of-funds calculator + seasoning planner.
+Run: python3 build.py. Colour: hard deep amber #F57F17 on pure white.
+Figures checked 5 Dec 2026: Germany (BAfoG-linked €992/mo), IRCC table from
+1 Sep 2026, UK Statement of Changes HC 584 (rates from 30 Nov 2026), France
+Decree 2026-526 (€877.50 from 1 Aug 2026), Australia LIN 19/198 amounts
+(10 May 2024), Irish Immigration guidance (€12,000 + 6-month statements).
+Host (planned): fundsproof.pages.dev"""
+import json, os
+
+BASE = "https://fundsproof.pages.dev"
+ROOT = os.path.dirname(os.path.abspath(__file__))
+CHECKED_LONG = "5 December 2026"
+INDEXNOW_KEY = "5dcfadfc119b2d416798ed4c28a2063b"
+ACCENT = "#F57F17"
+NAME = "FundsProof"
+
+LOGO = ('<svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true">'
+        '<rect x="10" y="16" width="44" height="32" rx="5" stroke="#fff" stroke-width="5" fill="none"/>'
+        '<circle cx="32" cy="32" r="7" stroke="#fff" stroke-width="5" fill="none"/>'
+        '<path d="M16 24h.01M48 40h.01" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg>')
+
+NAV = [("/", "Calculator"), ("/seasoning-planner/", "Seasoning planner"),
+       ("/germany-blocked-account/", "Germany"), ("/uk-28-day-rule/", "UK 28-day rule"),
+       ("/2026-change-log/", "2026 changes"), ("/about/", "About")]
+
+SIBLINGS = ('<div class="sib-box"><p><strong>Related free tools from the same desk:</strong> '
+            '<a href="https://web.scholarpath.workers.dev" target="_blank" rel="noopener">ScholarPath</a> — scholarships and eligibility for Pakistani students · '
+            '<a href="https://paperchain.pages.dev" target="_blank" rel="noopener">PaperChain</a> — the attestation chain builder for your documents · '
+            '<a href="https://family-rights-atlas.pages.dev" target="_blank" rel="noopener">Family Rights Atlas</a> — can your spouse come, and can they work?</p></div>')
+
+def head(title, desc, path, extra=""):
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="{BASE}{path}">
+<meta property="og:site_name" content="{NAME}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="{BASE}{path}">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="{ACCENT}">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/assets/css/style.css">
+{extra}</head>
+"""
+
+def header(current):
+    links = "".join(
+        f'<a href="{u}"{" aria-current=\"page\"" if u == current else ""}>{t}</a>' for u, t in NAV)
+    return f"""<body>
+<header class="site-header">
+  <div class="wrap header-in">
+    <a class="logo" href="/"><span class="logo-mark">{LOGO}</span>{NAME}</a>
+    <nav class="main-nav" aria-label="Main">{links}</nav>
+  </div>
+</header>
+<main class="wrap">
+"""
+
+def footer():
+    return f"""{SIBLINGS}
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p><strong>{NAME}</strong> — the student-visa proof-of-funds calculator. Tables tell you a country's figure; FundsProof works out <em>your</em> figure — your course length, your family, your currency — and the date your money must be in the account. An independent planning tool, not a government website.</p>
+    <p class="foot-links"><a href="/">Calculator</a> · <a href="/seasoning-planner/">Seasoning planner</a> · <a href="/canada-proof-of-funds/">Canada</a> · <a href="/australia-funds/">Australia</a> · <a href="/france-877-50/">France</a> · <a href="/cheapest-destinations/">Cheapest doors</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a></p>
+    <p class="foot-note">Planning figures, not immigration advice. Amounts checked on {CHECKED_LONG} against official sources named on each page. Exchange rates shown are editable planning rates, not live rates. The figure your visa office applies on the day you submit is the one that counts.</p>
+  </div>
+</footer>
+</body>
+</html>
+"""
+
+def schema_webapp(path, desc):
+    data = {"@context": "https://schema.org", "@type": "WebApplication",
+            "name": NAME, "url": BASE + path, "description": desc,
+            "applicationCategory": "FinanceApplication",
+            "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}
+    return f'<script type="application/ld+json">{json.dumps(data)}</script>\n'
+
+def schema_page(title, desc, path):
+    data = {"@context": "https://schema.org", "@type": "WebPage", "name": title,
+            "description": desc, "url": BASE + path,
+            "isPartOf": {"@type": "WebSite", "name": NAME, "url": BASE + "/"}}
+    return f'<script type="application/ld+json">{json.dumps(data)}</script>\n'
+
+def h2(t): return f"<h2>{t}</h2>"
+def p(t): return f"<p>{t}</p>"
+def ul(items): return '<ul class="notes">' + "".join(f"<li>{x}</li>" for x in items) + "</ul>"
+def note(t): return f'<div class="note-box"><p>{t}</p></div>'
+def warn(t): return f'<div class="warn-box"><p>{t}</p></div>'
+def table(head_cells, rows):
+    th = "".join(f"<th>{c}</th>" for c in head_cells)
+    trs = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
+    return f'<table class="data"><thead><tr>{th}</tr></thead><tbody>{trs}</tbody></table>'
+
+PAGES = []
+def reg(path, title, desc, body, schema="page"):
+    PAGES.append((path, title, desc))
+    extra = schema_webapp(path, desc) if schema == "app" else schema_page(title, desc, path)
+    html = head(title, desc, path, extra) + header(path) + body + footer()
+    out = os.path.join(ROOT, path.strip("/"), "index.html") if path != "/" else os.path.join(ROOT, "index.html")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, "w") as f: f.write(html)
+
+CALC_HTML = """
+<section class="tool" aria-label="Proof of funds calculator">
+<h2>Work out your figure</h2>
+<div class="tool-grid">
+  <div class="field"><label for="fp-dest">Destination</label>
+    <select id="fp-dest">
+      <option value="germany">Germany</option><option value="canada">Canada</option>
+      <option value="uk">United Kingdom</option><option value="france">France</option>
+      <option value="australia">Australia</option><option value="ireland">Ireland</option>
+    </select></div>
+  <div class="field" id="fp-tier-row" style="display:none"><label for="fp-tier">UK study location</label>
+    <select id="fp-tier"><option value="london">London</option><option value="outside">Outside London</option></select></div>
+  <div class="field"><label for="fp-months">Course length (months)</label>
+    <input type="number" id="fp-months" value="12" min="1" max="48"></div>
+  <div class="field"><label for="fp-spouse">Spouse / partner coming?</label>
+    <span><input type="checkbox" id="fp-spouse"> Yes, my spouse is coming</span></div>
+  <div class="field"><label for="fp-children">Children coming</label>
+    <input type="number" id="fp-children" value="0" min="0" max="8"></div>
+  <div class="field" id="fp-school-row" style="display:none"><label for="fp-school">Of those, school-age (Australia)</label>
+    <input type="number" id="fp-school" value="0" min="0" max="8"></div>
+  <div class="field"><label for="fp-tuition">First-year tuition still to pay (destination currency, optional)</label>
+    <input type="number" id="fp-tuition" value="0" min="0"></div>
+  <div class="field"><label for="fp-home">Show the total in</label>
+    <select id="fp-home"><option value="PKR">PKR — Pakistani rupees</option><option value="INR">INR — Indian rupees</option><option value="BDT">BDT — Bangladeshi taka</option><option value="NGN">NGN — Nigerian naira</option><option value="USD">USD — US dollars</option></select></div>
+  <div class="field"><label for="fp-rate"><span id="fp-rate-label">Planning rate</span></label>
+    <input type="number" id="fp-rate" step="any" min="0"></div>
+</div>
+<div class="result" id="fp-result" aria-live="polite"></div>
+</section>
+<script src="/assets/js/tool.js"></script>
+"""
+
+SEASON_HTML = """
+<section class="tool" aria-label="Seasoning planner">
+<h2>When must the money be in?</h2>
+<div class="tool-grid">
+  <div class="field"><label for="fs-dest">Destination</label>
+    <select id="fs-dest">
+      <option value="germany">Germany</option><option value="canada">Canada</option>
+      <option value="uk">United Kingdom</option><option value="france">France</option>
+      <option value="australia">Australia</option><option value="ireland">Ireland</option>
+    </select></div>
+  <div class="field"><label for="fs-date">I plan to apply on</label>
+    <input type="date" id="fs-date"></div>
+</div>
+<div class="result" id="fs-result" aria-live="polite"></div>
+</section>
+<script src="/assets/js/tool.js"></script>
+"""
+
+def build():
+    body = ('<section class="hero"><p class="kicker">Student visa money, worked out for you</p>'
+      "<h1>How much money must be in the account? Your number, not a table's.</h1>"
+      '<p class="lede">Every country publishes a figure. None of them is your figure — yours depends on your course length, your city, and who is coming with you. FundsProof does the arithmetic the tables leave to you, then counts backwards to the date the money must land.</p></section>'
+      + CALC_HTML
+      + h2("Then the second question: by when?")
+      + p("Having the amount is half the test. The UK wants it held for 28 days in a row; Ireland reads six months of statements; Canada reads four. The <a href=\"/seasoning-planner/\">seasoning planner</a> counts backwards from your application date and tells you the day the money story must begin.")
+      + h2("The figures, and where each comes from")
+      + table(["Destination", "The official figure", "Source basis"], [
+        ["Germany", "€992 a month — €11,904 a year, blocked account", "BAföG-linked rate, unchanged through 2026"],
+        ["Canada", "CAD 23,448 for one person, first year (family table to 7+)", "IRCC amounts from 1 September 2026"],
+        ["United Kingdom", "£1,570 a month London / £1,203 outside, up to 9 months", "Statement of Changes HC 584, from 30 November 2026"],
+        ["France", "€877.50 a month — €10,530 a year", "Decree 2026-526: 47% of the SMIC, from 1 August 2026"],
+        ["Australia", "A$29,710 a year + A$10,394 partner + A$4,449 per child", "Legislative instrument amounts, from 10 May 2024"],
+        ["Ireland", "€12,000 a year for living costs", "Irish Immigration guidance, with 6-month statements"],
+      ])
+      + note("<strong>The USA is not in the calculator, on purpose.</strong> The US sets no national figure: the amount that rules your F-1 application is the one printed on your Form I-20 by your school. Any site quoting a single 'USA proof of funds' number is inventing it."))
+    reg("/", "FundsProof — Student Visa Proof-of-Funds Calculator & Seasoning Planner (PKR, INR, BDT)",
+        "Work out YOUR student-visa proof of funds: destination, course length, dependants and city in — the exact figure out, in EUR/GBP/CAD/AUD and in PKR, INR, BDT or NGN, plus the date the money must be in the account.",
+        body, "app")
+
+    body = ('<section class="hero"><p class="kicker">The seasoning planner</p>'
+      "<h1>When must the money be in the account?</h1>"
+      '<p class="lede">"Seasoning" is the part of proof of funds nobody warns you about: most countries do not just ask how much — they ask how long it has been there, and they read the story backwards from the day you apply.</p></section>'
+      + SEASON_HTML
+      + h2("The rules, country by country")
+      + table(["Destination", "The seasoning rule"], [
+        ["United Kingdom", "The full amount held for <strong>28 days in a row</strong>; the statement's closing balance dated within 31 days before applying. One dip below the amount restarts the count."],
+        ["Ireland", "<strong>Six months</strong> of bank statements. Funds should be visible and explained across the whole window."],
+        ["Canada", "Officers look for funds genuinely available over time; <strong>four months</strong> of statements (or a GIC) is the working standard IRCC's guidance points to."],
+        ["France", "No fixed holding period in the decree; consulates commonly read the <strong>last three months</strong> of statements."],
+        ["Germany", "No seasoning rule — instead the full €11,904 must already sit in the blocked account, with the blocking confirmation issued, before the visa appointment."],
+        ["Australia", "No fixed holding period in the instrument. The test is genuine access and a believable source for the money."],
+      ])
+      + warn("<strong>The deposit that kills applications:</strong> a large sum landing in the account shortly before applying, with no paper trail, is the single most common seasoning failure in every system above. If the money is a gift, a property sale or a loan, the document proving it (gift deed, sale deed, loan letter) is part of your proof — gather it the week the money moves, not the week you apply."))
+    reg("/seasoning-planner/", "Seasoning Planner — When Must Your Student Visa Money Be in the Account? (UK 28 Days, Ireland 6 Months)",
+        "Count backwards from your application date: the UK's 28-day rule, Ireland's six months of statements, Canada's four months, Germany's blocked-account timing — your money-in date, worked out.",
+        body, "app")
+
+    body = ('<section class="hero"><p class="kicker">Germany</p>'
+      "<h1>Germany's blocked account: €11,904, released at €992 a month</h1>"
+      '<p class="lede">Germany does not ask to see a bank balance and trust you. It asks you to lock a year of living money in a special account that pays it back to you monthly.</p></section>'
+      + h2("The amount")
+      + p("The student figure is <strong>€992 a month — €11,904 for the year</strong>, linked to the BAföG student-support rate and unchanged since September 2024, through 2026. The Opportunity Card (Chancenkarte) and several other routes use a higher figure: <strong>€1,091 a month — €13,092 a year</strong>. The amount follows the visa route, not the provider.")
+      + h2("How it works")
+      + ul([
+        "<strong>Open the account</strong> with a provider the German missions recognise in practice (the Federal Foreign Office endorses no provider — acceptance rests on the mission recognising the confirmation).",
+        "<strong>Transfer the full amount plus a buffer.</strong> Providers add a transfer buffer (around €100) and their own setup and monthly fees; the cash that actually leaves your account in year one is more than €11,904. Transfer a little extra against exchange-rate movement — a statement that lands €30 under the line at the embassy is a refusal, not a rounding error.",
+        "<strong>Get the blocking confirmation</strong> (Sperrbescheinigung) once the money arrives, and file it with your visa application.",
+        "<strong>Draw €992 a month</strong> after arrival, once the account is activated with a German current account. You cannot draw faster — that is the point of the block.",
+        "<strong>Refused visa?</strong> The deposit is yours and is refunded; only the provider's fees are gone.",
+      ])
+      + h2("The mistakes that cost people")
+      + p("Transferring exactly €11,904 and watching fees and exchange movement eat the margin. Opening the account after booking the visa appointment, leaving no time for the transfer to land. And assuming a parent's ordinary bank statement can substitute — for the student route, the blocked account (or a formal obligation declaration, or a scholarship) is the proof the mission is built around.")
+      + note("Provider fees change constantly and differ by provider — compare them on the providers' own pages on the day you open the account. FundsProof deliberately prints no provider price table: it would be stale before it was read."))
+    reg("/germany-blocked-account/", "Germany Blocked Account 2026 — €11,904 ( €992 a Month): How It Works and What It Really Costs to Open",
+        "Germany's student blocked account explained: €11,904 for the year at €992 a month, the Chancenkarte's €13,092, the blocking confirmation, buffers and fees, and the mistakes that cause refusals.",
+        body)
+
+    body = ('<section class="hero"><p class="kicker">United Kingdom</p>'
+      "<h1>The UK 28-day rule, with worked examples</h1>"
+      '<p class="lede">The UK money test is two tests: enough money, and the same money, sitting still, for 28 days in a row.</p></section>'
+      + h2("The amounts (applications from 30 November 2026)")
+      + table(["Where you study", "Per month", "Maximum (9 months)"], [
+        ["London", "£1,570", "£14,130"],
+        ["Outside London", "£1,203", "£10,827"],
+      ])
+      + p("These rates, set by Statement of Changes HC 584, apply to applications made on or after 30 November 2026; earlier applications use £1,529 / £1,171. You show living costs for each month of your course up to nine months, <em>plus</em> any tuition still unpaid on your CAS. A deposit paid to your university for its own accommodation can be deducted, capped at the London monthly figure.")
+      + h2("The 28 days, exactly")
+      + ul([
+        "The <strong>full required amount</strong> must be in the account for <strong>28 consecutive days</strong>. Not an average — every single day's balance at or above the line.",
+        "The 28 days are counted back from the <strong>closing balance date</strong> on your evidence, and that date must be <strong>within 31 days before you apply</strong>.",
+        "One dip — a rent payment, a fee, a transfer out — <strong>restarts the 28 days from zero</strong>. This is the rule's sharpest edge and the reason the money should sit in an account nothing else touches.",
+      ])
+      + h2("A worked example")
+      + p("A student applying on <strong>15 February 2027</strong> for a 12-month master's outside London, with £9,000 of tuition still unpaid: living costs are capped at 9 months — £1,203 × 9 = <strong>£10,827</strong> — so the account must hold <strong>£19,827</strong> without dipping for 28 days ending on a closing-balance date between 15 January and 15 February 2027. Money that lands complete on 10 January is safe for a statement closing on 7 February or later; money that lands on 25 January cannot support an application before late February, whatever the balance says.")
+      + p("Run your own dates through the <a href=\"/seasoning-planner/\">seasoning planner</a> — it counts the 28 days backwards from any application date you give it.")
+      + warn("<strong>Whose account?</strong> For the UK the money must be in <em>your</em> account or a <em>parent's or legal guardian's</em> (with a birth certificate and their written consent). A sibling's, uncle's or family friend's account does not count, however genuine the support — see <a href=\"/whose-account-counts/\">whose account counts</a>."))
+    reg("/uk-28-day-rule/", "UK Student Visa 28-Day Rule Explained — £1,570 London / £1,203 Outside (From 30 Nov 2026), Worked Example",
+        "The UK student visa money rule in full: £1,570 a month in London and £1,203 outside from 30 November 2026, up to 9 months, plus unpaid tuition — held for 28 consecutive days. Worked example and the dip rule.",
+        body)
+
+    body = ('<section class="hero"><p class="kicker">Canada</p>'
+      "<h1>Canada proof of funds: CAD 23,448 and the family table</h1>"
+      '<p class="lede">Canada publishes its living-cost figure as a family table, updated every year. Since 1 September 2026 the single-student figure is CAD 23,448 — and it is only one of three things you must show.</p></section>'
+      + h2("The IRCC table (applications on or after 1 September 2026)")
+      + table(["Family size (including you)", "Living expenses for the first year"], [
+        ["1", "CAD 23,448"], ["2", "CAD 29,192"], ["3", "CAD 35,888"], ["4", "CAD 43,572"],
+        ["5", "CAD 49,419"], ["6", "CAD 55,736"], ["7", "CAD 62,054"], ["Each additional member", "+ CAD 6,318"],
+      ])
+      + p("The table covers all provinces and territories <strong>except Quebec</strong>, which sets its own amounts through its own ministry. The figure that applies is the one in force on the day you <em>submit</em> — an application filed on 31 August 2026 was judged against CAD 22,895; one filed a day later needs CAD 23,448.")
+      + h2("Living costs are one of three piles")
+      + ul([
+        "<strong>Living expenses</strong> — the table above, for the first year.",
+        "<strong>Tuition</strong> — your first year's fees, on top. Proof you have already paid part of them strengthens the file but does not shrink the living figure.",
+        "<strong>Transportation</strong> — the cost of getting you (and your family) to Canada and back, on top again.",
+      ])
+      + h2("How students prove it")
+      + p("IRCC accepts a mix: a Canadian bank account in your name, a <strong>GIC</strong> (Guaranteed Investment Certificate) from a participating Canadian institution, an education loan letter, scholarship proof, and bank statements — with officers looking for funds genuinely available over a period, which is why <strong>four months of statements</strong> is the working standard. A sponsor's letter must state their employment, their relationship to you, their own dependants and the amount of support — a bare 'I will support him' letter carries little weight.")
+      + note("Canada also caps and selects: the proof-of-funds figure gets your file <em>considered</em>; it does not speak to the study-permit cap or your institution's attestation letter. Keep the three questions separate when you plan."))
+    reg("/canada-proof-of-funds/", "Canada Study Permit Proof of Funds 2026 — CAD 23,448 and the Full IRCC Family Table",
+        "Canada's proof of funds from 1 September 2026: CAD 23,448 for a single student, the full family-size table to 7+, what tuition and travel add, the GIC route, and the four-month statement standard.",
+        body)
+
+    body = ('<section class="hero"><p class="kicker">Australia</p>'
+      "<h1>Australia student funds: A$29,710 plus family, school and travel</h1>"
+      '<p class="lede">Australia’s figure is a stack, not a number: your living costs, your family’s living costs, school costs for school-age children, travel — and your course fees on top of all of it.</p></section>'
+      + h2("The stack (amounts in force since 10 May 2024)")
+      + table(["Component", "Per year"], [
+        ["You — living costs", "A$29,710"],
+        ["Spouse or partner", "+ A$10,394"],
+        ["Each dependent child", "+ A$4,449"],
+        ["School costs — each school-age child", "+ A$13,502"],
+        ["Travel — per person", "A$2,000 (the figure used in Home Affairs worked examples)"],
+        ["First annual course fee", "Your actual fee, on top"],
+      ])
+      + p("For a stay under 12 months the living components are calculated pro-rata. There is an alternative to the stack: instead of evidencing funds, an applicant can rely on a parent's or spouse's <strong>annual income</strong> — the thresholds are A$87,856 with no secondary applicant and A$102,500 with family members, shown through official tax documentation.")
+      + h2("The October 2026 change that matters more than the figures")
+      + p("From <strong>2 October 2026</strong>, most students can no longer include family members in the application at all — inclusion is restricted to defined exemptions, such as PhD students and certain sponsored or scholarship students — and family members can no longer be added later as subsequent entrants. If you are planning an Australian application with a spouse, the eligibility question now comes before the money question; the <a href=\"https://family-rights-atlas.pages.dev\" target=\"_blank\" rel=\"noopener\">Family Rights Atlas</a> tracks it.")
+      + h2("What officers actually test")
+      + p("The instrument sets no fixed holding period. What is tested is <strong>genuine access</strong>: that the money is really available to you, from a believable source. Education loans from recognised financial institutions are an accepted part of the picture in many markets; a large recent deposit with no story behind it is the standard problem, in Australia as everywhere."))
+    reg("/australia-funds/", "Australia Student Visa Funds — A$29,710 + Partner, Child, School & Travel Amounts (and the Oct 2026 Family Change)",
+        "Australia's subclass 500 financial stack: A$29,710 living, A$10,394 partner, A$4,449 per child, A$13,502 school costs, A$2,000 travel — plus the 2 October 2026 restriction on including family.",
+        body)
+
+    body = ('<section class="hero"><p class="kicker">France</p>'
+      "<h1>France: €877.50 a month — the 2026 rise, explained</h1>"
+      '<p class="lede">For over twenty years the French student figure was €615 a month. On 1 August 2026 it jumped by 43% — and it now moves automatically with the minimum wage.</p></section>'
+      + h2("What changed")
+      + p("Decree No. 2026-526 of 22 June 2026 rewrote the rule: a non-EU student must now show monthly means of at least <strong>47% of the gross monthly SMIC</strong> (France's statutory minimum wage) in force on the day the application is filed. At the SMIC in force since 1 June 2026 (€1,867.02), that is <strong>€877.50 a month — €10,530 over twelve months</strong>. The old €615 threshold, unchanged since 2002, applied to applications filed up to 31 July 2026.")
+      + h2("Why this figure will keep moving")
+      + ul([
+        "The threshold is a <strong>percentage, not a number</strong>: every SMIC revaluation — at least yearly, sometimes mid-year — raises it automatically, with no new decree.",
+        "The figure that governs your file is the one in force <strong>on your filing date</strong>, not the decision date.",
+        "It applies at <strong>renewal</strong> too: a student who entered on the old €615 documents must show the current figure when the residence card is renewed.",
+      ])
+      + h2("How students prove it")
+      + p("The decree changed the amount, not the accepted proofs: a bank balance covering the year, a scholarship certificate stating amount and duration, a guarantor's signed commitment with their income evidence, or lawful employment income in France. Consulates commonly read the last three months of statements — a balance assembled the week before filing invites the obvious question.")
+      + warn("<strong>Agency pages still quoting €615 are describing a dead rule.</strong> If your budget was built on €615 a month, it is €3,150 a year short before you have paid a single fee."))
+    reg("/france-877-50/", "France Student Visa Funds 2026 — €877.50 a Month (47% of SMIC) Replaces €615: What Changed and Why It Moves",
+        "France's student proof of funds rose from €615 to €877.50 a month on 1 August 2026 under Decree 2026-526 — now set at 47% of the SMIC, so it rises automatically. Who it hits, renewals included.",
+        body)
+
+    body = ('<section class="hero"><p class="kicker">Compare</p>'
+      "<h1>The cheapest doors: lowest proof-of-funds figures, honestly compared</h1>"
+      '<p class="lede">"Cheapest" here means one thing only: the smallest living-cost figure a government will accept as proof. It is not the cheapest place to live, and it is never the only cost.</p></section>'
+      + table(["Destination", "Living proof required", "In euros, roughly"], [
+        ["France", "€877.50 × 12 = €10,530 a year", "€10,530"],
+        ["Germany", "€992 × 12 = €11,904 a year (blocked account)", "€11,904"],
+        ["Ireland", "€12,000 a year", "€12,000"],
+        ["United Kingdom (outside London)", "£1,203 × 9 = £10,827 maximum", "≈ €12,400"],
+        ["Canada", "CAD 23,448 for the first year", "≈ €14,500"],
+        ["Australia", "A$29,710 a year", "≈ €16,800"],
+        ["United Kingdom (London)", "£1,570 × 9 = £14,130 maximum", "≈ €16,300"],
+      ])
+      + p("Euro conversions are planning approximations at December 2026 rates — the ranking, not the decimal, is the point. Three honest warnings belong on any such table. <strong>First</strong>, the UK figures cap at nine months while others run twelve, so the UK rows flatter themselves. <strong>Second</strong>, tuition is excluded everywhere and dwarfs these figures at most universities. <strong>Third</strong>, a low proof figure attached to a country where you cannot legally work enough hours, or cannot bring your family, or cannot stay afterwards, may be the most expensive door on the list. Proof of funds is the entry ticket, not the journey.")
+      + note("Destinations whose figures FundsProof could not verify against an official or primary source are not in this table. A shorter honest table beats a longer invented one."))
+    reg("/cheapest-destinations/", "Cheapest Student Visa Proof of Funds — France €10,530 vs Germany €11,904 vs UK, Canada, Australia Compared",
+        "The lowest official proof-of-funds figures compared honestly: France €10,530 a year, Germany €11,904, Ireland €12,000, UK 9-month caps, Canada CAD 23,448, Australia A$29,710 — with the caveats that matter.",
+        body)
+
+    body = ('<section class="hero"><p class="kicker">Sponsors</p>'
+      "<h1>Whose account counts? Parents, sponsors and loans, by country</h1>"
+      '<p class="lede">The money rarely sits in the student’s own account. Every system accepts that — and every system has a different list of whose account it will believe.</p></section>'
+      + h2("United Kingdom — the strictest list")
+      + p("The money must be in the account of <strong>you, your parent, or your legal guardian</strong> — with a birth certificate (or adoption/legal document) proving the relationship and your parent's written consent to the money being used for your studies. Siblings, uncles, aunts and family friends do <strong>not</strong> count, however real their support is. This single rule quietly refuses more well-funded UK applications than any amount problem.")
+      + h2("Canada — wider, but documented")
+      + p("A sponsor's funds can count, but the sponsorship must be evidenced: a letter stating the sponsor's employment, their relationship to you, the number of people <em>they</em> support, and the amount they will provide — backed by their own financial documents. An education loan from a bank and a GIC are both standard instruments in the Canadian system.")
+      + h2("Germany — the account is the proof")
+      + p("The blocked account stands in the <em>student's</em> name, whoever funded it. The alternatives are a scholarship, or a formal obligation declaration (Verpflichtungserklärung) from someone resident in Germany who proves their own income to the local foreigners' authority. A parent's foreign bank statement, on its own, is not the German system's native language.")
+      + h2("Australia — genuine access is the test")
+      + p("Funds may be held by you, your spouse or your parents, with declarations connecting them to you, and education loans from recognised financial institutions form part of many files. The question officers ask is not 'whose name?' but 'can this student genuinely get this money, and where did it come from?'")
+      + h2("France and Ireland — sponsors with paper")
+      + p("Both accept a guarantor or sponsor, and both want the paper: the sponsor's signed commitment, identity, income evidence and statements. Ireland reads six months of them; France's consulates commonly read three. In both systems, a sponsor whose own finances are undocumented is worth little more than no sponsor.")
+      + note("Everywhere: money borrowed informally and parked for the photo is the pattern visa officers are trained to see. If the money is genuinely a loan, use a bank's education loan — it comes with the one thing an informal loan never has: a letter."))
+    reg("/whose-account-counts/", "Whose Bank Account Counts for a Student Visa? Parents, Sponsors & Loans by Country",
+        "Whose money counts as proof of funds: the UK's strict you-or-parents rule, Canada's documented sponsor letter, Germany's blocked account, Australia's genuine-access test, France and Ireland's guarantor paper.",
+        body)
+
+    body = ('<section class="hero"><p class="kicker">Change log</p>'
+      "<h1>2026: the year every figure moved</h1>"
+      '<p class="lede">Proof-of-funds figures are set by governments on their own calendars. Four of the six destinations FundsProof tracks changed their number in 2026 — which is why screenshots and agent quotes age so badly.</p></section>'
+      + table(["Date", "Change"], [
+        ["1 August 2026", "<strong>France:</strong> €615 → €877.50 a month (Decree 2026-526; now 47% of the SMIC, so it moves automatically)."],
+        ["1 September 2026", "<strong>Canada:</strong> single-student living figure CAD 22,895 → CAD 23,448; the whole family table rose with it."],
+        ["2 October 2026", "<strong>Australia:</strong> family inclusion in student applications restricted to defined exemptions; subsequent entrants closed. (The money figures themselves are unchanged since May 2024.)"],
+        ["30 November 2026", "<strong>United Kingdom:</strong> London £1,529 → £1,570 a month; outside London £1,171 → £1,203 (HC 584). Dependant rates unchanged."],
+        ["Through 2026", "<strong>Germany:</strong> no change — €992 a month / €11,904 a year held for a third year. A government bill points to a rise (around €1,075) from summer 2027; it is not law yet, and FundsProof does not plan on bills."],
+      ])
+      + p("The lesson the log teaches: the figure that governs your application is the one in force on the day you file. A plan built in spring on last year's number is a plan to be refused in autumn — re-run the calculator in the month you actually apply."))
+    reg("/2026-change-log/", "2026 Proof-of-Funds Change Log — France, Canada, UK and Australia Figures That Moved (and Germany's That Didn't)",
+        "Every 2026 proof-of-funds change in one dated log: France €615→€877.50 (1 Aug), Canada CAD 23,448 (1 Sep), Australia's family restriction (2 Oct), UK £1,570/£1,203 (30 Nov), Germany unchanged.",
+        body)
+
+    body = ('<section class="hero"><p class="kicker">About</p><h1>About FundsProof</h1></section>'
+      + p("Tables of proof-of-funds figures are easy to find. What students actually ask is different: <em>how much must be in my father's account, in rupees, for my course, with my wife — and by what date?</em> FundsProof exists to answer that question: a calculator for the personal case, and a planner that counts the seasoning rules backwards from your application date.")
+      + p("Every figure is taken from an official or primary source — IRCC's published table, the UK's Statement of Changes, the French decree, Australia's legislative instrument amounts, the BAföG-linked German rate, Irish Immigration guidance — and every page carries its checked date. Where a figure could not be verified (Italy's 2026 amount was widely quoted but not confirmed to our standard), it is left out rather than printed hopefully.")
+      + p("Exchange rates in the calculator are <strong>planning rates that you can edit</strong>, prefilled with December 2026 approximations. They are labelled as what they are; check the live rate before you move money.")
+      + note("Planning figures, not immigration advice. FundsProof is an independent tool, not a government website and not an consultancy. Your visa office's published figure on the day you apply is the final word."))
+    reg("/about/", "About FundsProof — Sources, Method and What This Calculator Deliberately Leaves Out",
+        "About FundsProof: the proof-of-funds calculator built on official figures only, with editable planning exchange rates, and a deliberate policy of leaving unverified figures out.",
+        body)
+
+    body = ('<section class="hero"><p class="kicker">Privacy</p><h1>Privacy</h1></section>'
+      + p("The calculator and the seasoning planner run entirely in your browser. Your course length, family details, tuition figure and dates are never sent to a server, stored, or shared. There is no account and no form anywhere on this site.")
+      + p("Like most websites, the host may keep standard server logs (pages visited, approximate region, browser type) for security and maintenance. No advertising trackers are installed at launch; if that ever changes, this page changes first."))
+    reg("/privacy/", "Privacy — FundsProof", "FundsProof privacy: the calculator runs in your browser; nothing you enter is sent or stored.", body)
+
+    html404 = head("Page not found — FundsProof", "This page does not exist on FundsProof.", "/404.html") + header("") + \
+      '<section class="hero"><h1>That page does not add up</h1><p class="lede">The page you asked for does not exist. Start again from the <a href="/">calculator</a>.</p></section>' + footer()
+    with open(os.path.join(ROOT, "404.html"), "w") as f: f.write(html404)
+
+    with open(os.path.join(ROOT, "favicon.svg"), "w") as f:
+        f.write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#F57F17"/>'
+                '<rect x="10" y="16" width="44" height="32" rx="5" stroke="#fff" stroke-width="5" fill="none"/>'
+                '<circle cx="32" cy="32" r="7" stroke="#fff" stroke-width="5" fill="none"/></svg>')
+
+    with open(os.path.join(ROOT, "robots.txt"), "w") as f:
+        f.write(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
+    sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for u, _, _ in PAGES:
+        sm.append(f"<url><loc>{BASE}{u}</loc><lastmod>2026-12-05</lastmod></url>")
+    sm.append("</urlset>")
+    with open(os.path.join(ROOT, "sitemap.xml"), "w") as f: f.write("\n".join(sm) + "\n")
+    with open(os.path.join(ROOT, INDEXNOW_KEY + ".txt"), "w") as f: f.write(INDEXNOW_KEY + "\n")
+    print(f"FundsProof built: {len(PAGES)} pages + 404")
+
+if __name__ == "__main__":
+    build()

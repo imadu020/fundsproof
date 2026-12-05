@@ -27,10 +27,23 @@ NAV = [("/", "Calculator"), ("/seasoning-planner/", "Seasoning planner"),
        ("/germany-blocked-account/", "Germany"), ("/uk-28-day-rule/", "UK 28-day rule"),
        ("/2026-change-log/", "2026 changes"), ("/about/", "About")]
 
-SIBLINGS = ('<div class="sib-box"><p><strong>Related free tools from the same desk:</strong> '
-            '<a href="https://web.scholarpath.workers.dev" target="_blank" rel="noopener">ScholarPath</a> — scholarships and eligibility for Pakistani students · '
-            '<a href="https://paperchain.pages.dev" target="_blank" rel="noopener">PaperChain</a> — the attestation chain builder for your documents · '
-            '<a href="https://family-rights-atlas.pages.dev" target="_blank" rel="noopener">Family Rights Atlas</a> — can your spouse come, and can they work?</p></div>')
+SISTERS = [
+    ("ScholarPath", "S", "#008000", "https://web.scholarpath.workers.dev", "Scholarships for Pakistani students, checked by a person, with deadlines and eligibility"),
+    ("Scholarship Deadline Wire", "W", "#00693C", "https://scholarship-deadline-wire.pages.dev", "Verified scholarship closing dates and final-week checklists"),
+    ("PakCalc", "P", "#FFB800", "https://pakcalc.pages.dev", "Pakistan income tax and salary calculators for 2026-27"),
+]
+
+def sisters():
+    cards = "".join(
+        f'<a class="sister-card" style="--sc:{c}" href="{u}">'
+        f'<span class="sister-mark">{m}</span><span class="sister-body"><strong>{n}</strong>'
+        f'<span>{d}</span></span><span class="sister-go">Open →</span></a>'
+        for n, m, c, u, d in SISTERS)
+    return f"""<section class="sisters">
+  <h2>Related sites</h2>
+  <div class="sister-grid">{cards}</div>
+</section>
+"""
 
 def head(title, desc, path, extra=""):
     return f"""<!DOCTYPE html>
@@ -68,7 +81,7 @@ def header(current):
 """
 
 def footer():
-    return f"""{SIBLINGS}
+    return f"""{sisters()}
 </main>
 <footer class="site-footer">
   <div class="wrap">

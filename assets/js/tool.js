@@ -2,7 +2,9 @@
    Pure logic exported for headless tests; DOM wiring in the browser only.
    Figures checked 5 Dec 2026: Germany BAfoG-linked rate, IRCC table
    (1 Sep 2026), UK HC 584 rates (30 Nov 2026), France Decree 2026-526,
-   Australia LIN 19/198 amounts, Irish Immigration guidance. */
+   Australia LIN 19/198 amounts, Irish Immigration guidance, IND study
+   amounts 2026, MAECI Italy €10,179.85 (AY 2026/27–2027/28), INZ NZ$20,000,
+   Migrationsverket SEK 10,656/mo (2026), Spain 100% IPREM (€600/mo). */
 (function () {
   "use strict";
 
@@ -21,7 +23,19 @@
     australia: { name: "Australia", cur: "AUD", sym: "$", base: 29710, spouse: 10394,
       child: 4449, school: 13502, travel: 2000, season: { kind: "none", days: 0 } },
     ireland: { name: "Ireland", cur: "EUR", sym: "€", monthly: 1000, capMonths: 12,
-      season: { kind: "statements", months: 6 } }
+      season: { kind: "statements", months: 6 } },
+    netherlands: { name: "Netherlands", cur: "EUR", sym: "€", monthly: 1130.77, capMonths: 12,
+      season: { kind: "none", days: 0 } },
+    spain: { name: "Spain", cur: "EUR", sym: "€", monthly: 600, capMonths: 12,
+      firstDepMonthly: 450, extraDepMonthly: 300,
+      season: { kind: "none", days: 0 } },
+    italy: { name: "Italy", cur: "EUR", sym: "€", annual: 10179.85, capMonths: 12,
+      season: { kind: "none", days: 0 } },
+    newzealand: { name: "New Zealand", cur: "NZD", sym: "NZ$", annual: 20000, capMonths: 12,
+      season: { kind: "none", days: 0 } },
+    sweden: { name: "Sweden", cur: "SEK", sym: "kr", monthly: 10656,
+      spouseMonthly: 4440, childMonthly: 2664,
+      season: { kind: "none", days: 0 } }
   };
 
   /* Indicative planning rates (home currency per 1 unit of destination
@@ -31,7 +45,12 @@
     EUR: { PKR: 327, INR: 105.5, BDT: 142, NGN: 1690, USD: 1.16 },
     GBP: { PKR: 376, INR: 121, BDT: 163, NGN: 1940, USD: 1.34 },
     CAD: { PKR: 199, INR: 64, BDT: 86, NGN: 1030, USD: 0.71 },
-    AUD: { PKR: 184, INR: 59, BDT: 80, NGN: 950, USD: 0.65 }
+    AUD: { PKR: 184, INR: 59, BDT: 80, NGN: 950, USD: 0.65 },
+    /* NZD and SEK rows derived 5 Dec 2026 from the ExchangeRate-API open
+       endpoint (open.er-api.com, USD base, updated 5 Dec 2026 00:02 UTC)
+       cross rates, rounded. Same editable-planning-rate status as above. */
+    NZD: { PKR: 149, INR: 50, BDT: 67, NGN: 737, USD: 0.54 },
+    SEK: { PKR: 26.6, INR: 9, BDT: 12, NGN: 132, USD: 0.096 }
   };
 
   function money(x) { return Math.round(x); }
@@ -59,6 +78,26 @@
         dep = tier.depMonthly * m * depCount;
         lines.push(["Dependants — " + depCount + " × £" + tier.depMonthly + " × " + m + " months", dep]);
       }
+      var deposit = Math.max(0, o.deposit || 0);
+      if (deposit > 0) {
+        var ded = Math.min(deposit, 1570);
+        dep -= ded;
+        lines.push(["Less accommodation deposit paid to your university (deduction capped at £1,570)", -ded]);
+      }
+    } else if (destKey === "spain") {
+      var sm = Math.min(months, d.capMonths);
+      living = d.monthly * sm;
+      lines.push(["Living costs — " + sm + " month" + (sm > 1 ? "s" : "") + " at €600 (100% of IPREM)", living]);
+      var sDeps = (spouse ? 1 : 0) + children;
+      if (sDeps > 0) {
+        dep = d.firstDepMonthly * sm + d.extraDepMonthly * sm * (sDeps - 1);
+        lines.push(["Family members — first at €450/month (75% of IPREM), each further at €300/month (50%)", dep]);
+      }
+    } else if (destKey === "sweden") {
+      living = d.monthly * months;
+      lines.push(["Living costs — " + months + " month" + (months > 1 ? "s" : "") + " at SEK 10,656 (2026 maintenance requirement, full permit period)", living]);
+      if (spouse) { dep += d.spouseMonthly * months; lines.push(["Spouse / partner — SEK 4,440 × " + months + " months", d.spouseMonthly * months]); }
+      if (children > 0) { dep += d.childMonthly * children * months; lines.push(["Children — " + children + " × SEK 2,664 × " + months + " months", d.childMonthly * children * months]); }
     } else if (destKey === "australia") {
       var frac = Math.min(months, 12) / 12;
       living = d.base * frac;
@@ -69,6 +108,13 @@
       var people = 1 + (spouse ? 1 : 0) + children;
       dep += d.travel * people;
       lines.push(["Travel costs — " + people + " × A$2,000 (the figure Home Affairs uses in its examples)", d.travel * people]);
+    } else if (d.annual) {
+      var am = Math.min(months, d.capMonths);
+      living = d.annual * am / 12;
+      lines.push(["Living costs — annual figure " + d.sym + d.annual.toLocaleString("en-US") + (am < 12 ? ", pro-rata for " + am + " months" : " (12 months)"), money(living)]);
+      if (spouse || children > 0) {
+        lines.push(["Dependants", 0]);
+      }
     } else {
       var mm = Math.min(months, d.capMonths);
       living = d.monthly * mm;
@@ -132,6 +178,7 @@
       spouse: el("fp-spouse").checked,
       children: parseInt(el("fp-children").value, 10) || 0,
       schoolChildren: parseInt(el("fp-school").value, 10) || 0,
+      deposit: el("fp-deposit") ? parseFloat(el("fp-deposit").value) || 0 : 0,
       tuition: parseFloat(el("fp-tuition").value) || 0
     };
     var r = computeFunds(dest, o);
@@ -156,6 +203,11 @@
     if (dest === "germany") html += '<p class="small">Germany proves the first year only: €992 a month, €11,904 for 12 months. A longer course is re-proven at residence-permit renewal. A spouse joining you needs their own livelihood proof on top — embassies commonly look for a further €992 a month equivalent; confirm the exact ask with your German mission.</p>';
     if (dest === "france") html += '<p class="small">France: €877.50 a month since 1 August 2026 (47% of the gross SMIC — the figure now moves with the minimum wage). Family members are not covered by the student figure; a spouse normally comes on their own status.</p>';
     if (dest === "ireland") html += '<p class="small">Ireland: €12,000 a year for living costs, on top of tuition, evidenced with six months of bank statements.</p>';
+    if (dest === "netherlands") html += '<p class="small">Netherlands: the IND study norm for higher education (hbo/university) in 2026 is €1,130.77 a month — €13,569.24 for 12 months. The secondary/vocational (mbo) norm is lower, €928.58 a month. A partner or children need their own separate means on top; the IND publishes financier amounts rather than a simple per-person add-on, so check ind.nl for your family case.</p>';
+    if (dest === "spain") html += '<p class="small">Spain: the student figure is 100% of the IPREM — €600 a month in 2026 — with 75% of IPREM (€450) for the first accompanying family member and 50% (€300) for each further one, per the Spanish consulates\u2019 published checklists. Prepaid accommodation for the whole stay can be deducted. Consulates set their own evidence lists; expect recent bank statements.</p>';
+    if (dest === "italy") html += '<p class="small">Italy: €10,179.85 a year for university-enrolment visas for the 2026/27 and 2027/28 academic years, per the Italian Foreign Ministry (MAECI). Funds must be lawful and traceable — your own, or family up to the fourth degree of kinship. Other study-visa types use a different table (fixed plus daily amounts), so confirm with your consulate.</p>';
+    if (dest === "newzealand") html += '<p class="small">New Zealand: Immigration New Zealand requires NZ$20,000 a year for tertiary study (NZ$1,667 a month for courses under a year), plus tuition and money for outward travel. School-age students (years 1–13) need NZ$17,000 a year. Some applicants are directed to the Funds Transfer Scheme after approval in principle.</p>';
+    if (dest === "sweden") html += '<p class="small">Sweden: the Migration Agency maintenance requirement for 2026 applications is SEK 10,656 a month, shown for the whole permit period — unlike most destinations, Sweden does not stop at the first year. Free housing from your institution lowers it by SEK 4,736 a month and free food by SEK 2,960 a month; the calculator uses the standard amounts.</p>';
     if (dest === "canada") html += '<p class="small">Canada: IRCC figures from 1 September 2026, for all provinces except Quebec (Quebec sets its own amounts). Tuition and travel come on top of the living figure.</p>';
     if (dest === "australia") html += '<p class="small">Australia: amounts in force since 10 May 2024. Note that since 2 October 2026 most students can no longer include family members at all — see the Family Rights Atlas link in the footer topics. First-year course fees come on top.</p>';
     html += '<p class="fine-note">Figures checked 5 December 2026 against official sources. This is a planning calculator, not immigration advice — your visa office\u2019s figure on the day you apply is the one that counts.</p>';
@@ -175,6 +227,7 @@
     var dest = el("fp-dest").value;
     var d = DEST[dest];
     el("fp-tier-row").style.display = dest === "uk" ? "" : "none";
+    if (el("fp-deposit-row")) el("fp-deposit-row").style.display = dest === "uk" ? "" : "none";
     el("fp-school-row").style.display = dest === "australia" ? "" : "none";
     var home = el("fp-home").value;
     el("fp-rate").value = (RATES[d.cur] && RATES[d.cur][home]) || "";
@@ -184,7 +237,8 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     if (el("fp-dest")) {
-      ["fp-dest", "fp-months", "fp-tier", "fp-children", "fp-school", "fp-tuition", "fp-home", "fp-rate"].forEach(function (id) {
+      ["fp-dest", "fp-months", "fp-tier", "fp-children", "fp-school", "fp-tuition", "fp-home", "fp-rate", "fp-deposit"].forEach(function (id) {
+        if (!el(id)) return;
         el(id).addEventListener("input", id === "fp-dest" || id === "fp-home" ? syncDest : renderCalc);
         el(id).addEventListener("change", id === "fp-dest" || id === "fp-home" ? syncDest : renderCalc);
       });

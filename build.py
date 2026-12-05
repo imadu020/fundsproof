@@ -169,13 +169,17 @@ def footer():
 <footer class="site-footer">
   <div class="wrap">
     <p><strong>{NAME}</strong> — the student-visa proof-of-funds calculator. Tables tell you a country's figure; FundsProof works out <em>your</em> figure — your course length, your family, your currency — and the date your money must be in the account. An independent planning tool, not a government website.</p>
-    <p class="foot-links"><a href="/">Calculator</a> · <a href="/seasoning-planner/">Seasoning planner</a> · <a href="/canada-proof-of-funds/">Canada</a> · <a href="/australia-funds/">Australia</a> · <a href="/france-877-50/">France</a> · <a href="/italy-10179-85/">Italy</a> · <a href="/netherlands-study-funds/">Netherlands</a> · <a href="/new-zealand-student-funds/">New Zealand</a> · <a href="/sweden-maintenance-requirement/">Sweden</a> · <a href="/spain-iprem/">Spain</a> · <a href="/cheapest-destinations/">Cheapest doors</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/#all-our-websites">All our websites</a></p>
+    <p class="foot-links"><a href="/">Calculator</a> · <a href="/seasoning-planner/">Seasoning planner</a> · <a href="/canada-proof-of-funds/">Canada</a> · <a href="/australia-funds/">Australia</a> · <a href="/france-877-50/">France</a> · <a href="/italy-10179-85/">Italy</a> · <a href="/netherlands-study-funds/">Netherlands</a> · <a href="/new-zealand-student-funds/">New Zealand</a> · <a href="/sweden-maintenance-requirement/">Sweden</a> · <a href="/spain-iprem/">Spain</a> · <a href="/cheapest-destinations/">Cheapest doors</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/#all-our-websites">All our websites</a> · <a href="https://araplhn.org/4/ca97e425e17595dd5180cf6df5787025" target="_blank" rel="sponsored noopener">Sponsored</a></p>
     <p class="foot-note">Planning figures, not immigration advice. Amounts checked on {CHECKED_LONG} against official sources named on each page. Exchange rates shown are editable planning rates, not live rates. The figure your visa office applies on the day you submit is the one that counts.</p>
   </div>
 </footer>
+<script src="/assets/js/ads.js" defer></script>
 </body>
 </html>
 """
+
+AD_TOP = '<div class="ad-slot leader-slot" data-slot="page-top"></div>\n'
+AD_BOT = '<div class="ad-slot" data-slot="page-bottom"></div>\n'
 
 def schema_webapp(path, desc):
     data = {"@context": "https://schema.org", "@type": "WebApplication",
@@ -238,7 +242,7 @@ def reg(path, title, desc, body, schema="page"):
         extra = schema_webapp(path, desc) + schema_faq()
     else:
         extra = schema_page(title, desc, path)
-    html = head(title, desc, path, extra) + header(path) + body + (directory() if path == "/" else "") + footer()
+    html = head(title, desc, path, extra) + header(path) + AD_TOP + body + AD_BOT + (directory() if path == "/" else "") + footer()
     out = os.path.join(ROOT, path.strip("/"), "index.html") if path != "/" else os.path.join(ROOT, "index.html")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w") as f: f.write(html)
@@ -528,7 +532,7 @@ def build():
 
     body = ('<section class="hero"><p class="kicker">Privacy</p><h1>Privacy</h1></section>'
       + p("The calculator and the seasoning planner run entirely in your browser. Your course length, family details, tuition figure and dates are never sent to a server, stored, or shared. There is no account and no form anywhere on this site.")
-      + p("Like most websites, the host may keep standard server logs (pages visited, approximate region, browser type) for security and maintenance. No advertising trackers are installed at launch; if that ever changes, this page changes first."))
+      + p("Like most websites, the host may keep standard server logs (pages visited, approximate region, browser type) for security and maintenance. This site shows ads served by Adsterra; ad partners may use cookies to show and measure ads."))
     reg("/privacy/", "Privacy — FundsProof", "FundsProof privacy: the calculator runs in your browser; nothing you enter is sent or stored.", body)
 
     body = ('<section class="hero"><p class="kicker">Netherlands</p>'

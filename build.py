@@ -244,6 +244,14 @@ def table(head_cells, rows):
     trs = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
     return f'<table class="data"><thead><tr>{th}</tr></thead><tbody>{trs}</tbody></table>'
 
+def schema_breadcrumb(title, path):
+    label = title.split(" \u2014 ")[0].split(" | ")[0]
+    data = {"@context": "https://schema.org", "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": NAME, "item": BASE + "/"},
+                {"@type": "ListItem", "position": 2, "name": label, "item": BASE + path}]}
+    return f'<script type="application/ld+json">{json.dumps(data)}</script>\n'
+
 PAGES = []
 def reg(path, title, desc, body, schema="page"):
     PAGES.append((path, title, desc))
@@ -253,6 +261,8 @@ def reg(path, title, desc, body, schema="page"):
         extra = schema_webapp(path, desc) + schema_faq()
     else:
         extra = schema_page(title, desc, path)
+    if path != "/":
+        extra += schema_breadcrumb(title, path)
     html = head(title, desc, path, extra) + header(path) + AD_TOP + body + AD_BOT + (directory() if path == "/" else "") + footer()
     out = os.path.join(ROOT, path.strip("/"), "index.html") if path != "/" else os.path.join(ROOT, "index.html")
     os.makedirs(os.path.dirname(out), exist_ok=True)
@@ -669,6 +679,26 @@ def build():
     sm.append("</urlset>")
     with open(os.path.join(ROOT, "sitemap.xml"), "w") as f: f.write("\n".join(sm) + "\n")
     with open(os.path.join(ROOT, INDEXNOW_KEY + ".txt"), "w") as f: f.write(INDEXNOW_KEY + "\n")
+    # Related-pages blocks (round 2 internal linking): every non-home page
+    # links onward to five sibling pages, inserted before the sisters block.
+    for _i, (_pth, _ttl, _d) in enumerate(PAGES):
+        if _pth == "/":
+            continue
+        _out = os.path.join(ROOT, _pth.strip("/"), "index.html")
+        with open(_out) as _f:
+            _html = _f.read()
+        if "Related pages" in _html:
+            continue
+        _others = [PAGES[(_i + _k) % len(PAGES)] for _k in range(1, len(PAGES))]
+        _picks = [_o for _o in _others if _o[0] != "/"][:5]
+        _links = "".join(
+            f'<li><a href="{_o[0]}">{_o[1].split(" \u2014 ")[0].split(" | ")[0].replace("&", "&amp;")}</a></li>'
+            for _o in _picks)
+        _block = f'<section><h2>Related pages</h2><ul class="notes">{_links}</ul></section>\n'
+        _html = _html.replace('<section class="sisters">', _block + '<section class="sisters">', 1)
+        with open(_out, "w") as _f:
+            _f.write(_html)
+
     print(f"FundsProof built: {len(PAGES)} pages + 404")
 
 if __name__ == "__main__":

@@ -150,21 +150,78 @@
     var s = d.season;
     if (s.kind === "uk28") {
       return { kind: s.kind, headline: "Money in by " + fmt(addDays(applyISO, -28)),
-        text: "The UK rule: the full amount must sit in the account for 28 days in a row, and the closing balance on your statement must be dated within 31 days before you apply (between " + fmt(addDays(applyISO, -31)) + " and " + fmt(applyISO) + "). One dip below the amount restarts the 28 days." };
+        text: "The UK rule: the full amount must sit in the account for 28 days in a row, and the closing balance on your statement must be dated within 31 days before you apply (between " + fmt(addDays(applyISO, -31)) + " and " + fmt(applyISO) + "). One dip below the amount restarts the 28 days.",
+        dates: { apply: applyISO, deposit: addDays(applyISO, -28), seasoned: applyISO,
+          statement: applyISO, windowStart: addDays(applyISO, -31) } };
     }
     if (s.kind === "statements") {
       return { kind: s.kind, headline: "Statements must reach back to " + fmt(addMonths(applyISO, -s.months)),
-        text: d.name + " looks at your last " + s.months + " months of bank statements. The money story must already be visible from " + fmt(addMonths(applyISO, -s.months)) + " — a large unexplained deposit inside that window is the classic refusal trigger, so any big deposit needs a paper trail (sale deed, gift deed, loan letter)." };
+        text: d.name + " looks at your last " + s.months + " months of bank statements. The money story must already be visible from " + fmt(addMonths(applyISO, -s.months)) + " — a large unexplained deposit inside that window is the classic refusal trigger, so any big deposit needs a paper trail (sale deed, gift deed, loan letter).",
+        dates: { apply: applyISO, deposit: addMonths(applyISO, -s.months), seasoned: applyISO,
+          statement: applyISO } };
     }
     if (s.kind === "blocked") {
       return { kind: s.kind, headline: "No seasoning rule — but the money moves first",
-        text: "Germany has no 28-day rule. Instead the full blocked amount (€11,904) must be paid into the blocked account and the blocking confirmation issued before your visa appointment. Work backwards from the appointment, not the course start: provider setup plus the international transfer takes days to weeks." };
+        text: "Germany has no 28-day rule. Instead the full blocked amount (€11,904) must be paid into the blocked account and the blocking confirmation issued before your visa appointment. Work backwards from the appointment, not the course start: provider setup plus the international transfer takes days to weeks.",
+        dates: { apply: applyISO, deposit: null, seasoned: null, statement: null } };
     }
     return { kind: "none", headline: "No fixed holding period",
-      text: d.name + " sets no fixed number of days the money must sit in the account. Officers instead judge genuine access and the source of the funds — money that appears the week before, with no explanation, invites exactly the questions you do not want." };
+      text: d.name + " sets no fixed number of days the money must sit in the account. Officers instead judge genuine access and the source of the funds — money that appears the week before, with no explanation, invites exactly the questions you do not want.",
+      dates: { apply: applyISO, deposit: null, seasoned: null, statement: null } };
   }
 
-  var api = { DEST: DEST, RATES: RATES, computeFunds: computeFunds, seasoning: seasoning, fmt: fmt, addDays: addDays, addMonths: addMonths };
+  function fmtMoneyStr(sym, x) { return sym + Math.round(x).toLocaleString("en-US"); }
+
+  function dayMs(iso) { var t = Date.parse(iso + "T00:00:00Z"); return isNaN(t) ? null : t; }
+
+  /* Presentation model for the seasoning timeline. Consumes ONLY the date
+     outputs seasoning() itself produced and stored with the plan — no date
+     is computed here; this function only positions stored dates (and the
+     visitor's own "today") along the stored span. */
+  function timelineModel(season, todayISO) {
+    if (!season || !season.dates || !season.dates.deposit || !season.dates.statement) return null;
+    var start = dayMs(season.dates.deposit), end = dayMs(season.dates.statement);
+    if (start === null || end === null || end < start) return null;
+    function pct(iso) {
+      var t = dayMs(iso);
+      if (t === null) return null;
+      if (end === start) return 100;
+      var p = (t - start) / (end - start) * 100;
+      return Math.max(0, Math.min(100, Math.round(p * 10) / 10));
+    }
+    var labels = season.kind === "uk28"
+      ? { deposit: "Money in by", seasoned: "Seasoning complete — 28 days held", statement: "Statement ready — apply by" }
+      : { deposit: "Money story visible from", seasoned: "Seasoning complete — statement window covered", statement: "Statements ready — apply by" };
+    return {
+      points: [
+        { key: "deposit", label: labels.deposit, iso: season.dates.deposit, pct: pct(season.dates.deposit) },
+        { key: "seasoned", label: labels.seasoned, iso: season.dates.seasoned, pct: pct(season.dates.seasoned) },
+        { key: "statement", label: labels.statement, iso: season.dates.statement, pct: pct(season.dates.statement) }
+      ],
+      todayISO: todayISO || null,
+      todayPct: todayISO ? pct(todayISO) : null
+    };
+  }
+
+  /* Statement checklist built from the saved plan's own stored outputs:
+     the seasoning window dates seasoning() produced, the plan's own total
+     and its first stored line. No figure or date is created here. */
+  function statementChecklist(p) {
+    var items = [];
+    if (p.season && p.season.dates && p.season.dates.deposit && p.season.dates.statement) {
+      items.push("Bank statement covers the full seasoning window — " + fmt(p.season.dates.deposit) + " to " + fmt(p.season.dates.statement));
+    } else if (p.season && p.season.headline) {
+      items.push("Bank statement covers the full seasoning window for " + p.destName + " — " + p.season.headline);
+    } else {
+      items.push("Bank statement covers the full seasoning window for " + p.destName + " — run the seasoning planner to get your dates");
+    }
+    var firstLine = p.lines && p.lines.length ? p.lines[0][0] : "";
+    items.push("Balance never dropped below " + fmtMoneyStr(p.sym, p.total) + " on any day in the window — the total to show on this plan" + (firstLine ? ", covering: " + firstLine : ""));
+    items.push("Account holder name matches the name on the visa application");
+    return items;
+  }
+
+  var api = { DEST: DEST, RATES: RATES, computeFunds: computeFunds, seasoning: seasoning, fmt: fmt, addDays: addDays, addMonths: addMonths, timelineModel: timelineModel, statementChecklist: statementChecklist, fmtMoneyStr: fmtMoneyStr };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
 
   function el(id) { return document.getElementById(id); }
@@ -261,6 +318,15 @@
     if (!r) return null;
     var home = el("fp-home").value;
     var rate = parseFloat(el("fp-rate").value) || 0;
+    /* The seasoning engine's own outputs for the planned application date,
+       stored verbatim (headline, text and its own date outputs) — the
+       timeline and statement checklist present these, never recompute them. */
+    var season = null;
+    var applyEl = el("fp-apply-date");
+    if (applyEl && applyEl.value) {
+      var sr = seasoning(dest, applyEl.value);
+      if (sr) season = { applyISO: applyEl.value, kind: sr.kind, headline: sr.headline, text: sr.text, dates: sr.dates };
+    }
     return {
       dest: dest, destName: r.dest.name, sym: r.dest.sym, cur: r.dest.cur,
       inputs: { months: o.months, tier: o.tier, spouse: o.spouse, children: o.children,
@@ -269,7 +335,9 @@
       lines: r.lines, total: r.total,
       homeTotal: rate > 0 ? Math.round(r.total * rate) : null,
       savedOn: new Date().toISOString().slice(0, 10),
-      checks: {}
+      season: season,
+      checks: {},
+      stmtChecks: {}
     };
   }
 
@@ -311,7 +379,33 @@
       html += '<li><label><input type="checkbox" data-check="' + i + '"' + (p.checks[i] ? " checked" : "") +
         "><span>" + t + "</span></label></li>";
     });
-    html += '</ul><div class="plan-actions"><button type="button" class="btn" id="fp-restore">Restore these inputs</button>' +
+    html += "</ul>";
+    var todayISO = new Date().toISOString().slice(0, 10);
+    var tm = timelineModel(p.season, todayISO);
+    if (tm) {
+      html += '<h4>Your seasoning timeline</h4><div class="timeline" role="img" aria-label="Seasoning timeline from ' +
+        fmt(tm.points[0].iso) + " to " + fmt(tm.points[2].iso) + '">';
+      if (tm.todayPct !== null) html += '<div class="timeline-fill" style="width:' + tm.todayPct + '%"></div>';
+      tm.points.forEach(function (pt) {
+        html += '<span class="tl-point" style="left:' + pt.pct + '%" title="' + pt.label + ": " + fmt(pt.iso) + '"></span>';
+      });
+      if (tm.todayPct !== null) html += '<span class="tl-today" style="left:' + tm.todayPct + '%"><span>Today</span></span>';
+      html += '</div><ul class="tl-dates">';
+      tm.points.forEach(function (pt) {
+        html += "<li><strong>" + pt.label + ":</strong> " + fmt(pt.iso) + "</li>";
+      });
+      html += "<li><strong>Today:</strong> " + fmt(todayISO) + "</li></ul>";
+    } else if (p.season && p.season.headline) {
+      html += '<h4>Your seasoning timeline</h4><p class="small">' + p.season.headline + "</p>";
+    }
+    if (!p.stmtChecks) p.stmtChecks = {};
+    html += "<h4>Statement checklist</h4><ul>";
+    statementChecklist(p).forEach(function (t, i) {
+      html += '<li><label><input type="checkbox" data-stmt="' + i + '"' + (p.stmtChecks[i] ? " checked" : "") +
+        "><span>" + t + "</span></label></li>";
+    });
+    html += '</ul><p class="small">Guidance only, not immigration or financial advice — the requirements your visa office applies on the day you submit are the ones that count.</p>';
+    html += '<div class="plan-actions"><button type="button" class="btn" id="fp-restore">Restore these inputs</button>' +
       '<button type="button" class="btn btn-ghost" id="fp-clear">Delete saved plan</button></div>';
     panel.innerHTML = html;
     panel.querySelectorAll("[data-check]").forEach(function (cb) {
@@ -319,6 +413,15 @@
         var cur = loadPlan();
         if (!cur) return;
         cur.checks[cb.getAttribute("data-check")] = cb.checked;
+        storePlan(cur);
+      });
+    });
+    panel.querySelectorAll("[data-stmt]").forEach(function (cb) {
+      cb.addEventListener("change", function () {
+        var cur = loadPlan();
+        if (!cur) return;
+        if (!cur.stmtChecks) cur.stmtChecks = {};
+        cur.stmtChecks[cb.getAttribute("data-stmt")] = cb.checked;
         storePlan(cur);
       });
     });
@@ -341,6 +444,7 @@
     if (el("fp-deposit")) el("fp-deposit").value = p.inputs.deposit;
     el("fp-tuition").value = p.inputs.tuition;
     el("fp-home").value = p.inputs.home || "PKR";
+    if (el("fp-apply-date")) el("fp-apply-date").value = p.season && p.season.applyISO ? p.season.applyISO : "";
     syncDest();
     if (p.inputs.rate) { el("fp-rate").value = p.inputs.rate; renderCalc(); }
   }

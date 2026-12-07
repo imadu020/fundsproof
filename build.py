@@ -301,6 +301,10 @@ CALC_HTML = """
     <input type="number" id="fp-rate" step="any" min="0"></div>
 </div>
 <div class="result" id="fp-result" aria-live="polite"></div>
+<div class="tool-grid">
+  <div class="field"><label for="fp-apply-date">Planned application date (optional — saved with your plan for its seasoning timeline)</label>
+    <input type="date" id="fp-apply-date"></div>
+</div>
 <div class="plan-bar">
   <button type="button" class="btn" id="fp-save">Save this plan on this device</button>
   <button type="button" class="btn btn-ghost" id="fp-download">Download my plan (.txt)</button>

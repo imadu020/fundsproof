@@ -18,10 +18,16 @@ INDEXNOW_KEY = "5dcfadfc119b2d416798ed4c28a2063b"
 ACCENT = "#F57F17"
 NAME = "FundsProof"
 
-LOGO = ('<svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true">'
-        '<rect x="10" y="16" width="44" height="32" rx="5" stroke="#fff" stroke-width="5" fill="none"/>'
-        '<circle cx="32" cy="32" r="7" stroke="#fff" stroke-width="5" fill="none"/>'
-        '<path d="M16 24h.01M48 40h.01" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg>')
+LOGO = ('<svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true">'
+        '<path d="M17 11a4 4 0 0 1 4-4h15l11 11v35a4 4 0 0 1-4 4H21a4 4 0 0 1-4-4z" fill="#fff"/>'
+        '<path d="M36 7l11 11H36z" fill="#F57F17"/>'
+        '<path d="M24 35l6 6 11-13" stroke="#F57F17" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+
+FAVICON_SVG = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
+               '<rect width="64" height="64" rx="14" fill="#F57F17"/>'
+               '<path d="M17 11a4 4 0 0 1 4-4h15l11 11v35a4 4 0 0 1-4 4H21a4 4 0 0 1-4-4z" fill="#fff"/>'
+               '<path d="M36 7l11 11H36z" fill="#F57F17"/>'
+               '<path d="M24 35l6 6 11-13" stroke="#F57F17" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 
 NAV = [("/", "Calculator"), ("/seasoning-planner/", "Seasoning planner"),
        ("/germany-blocked-account/", "Germany"), ("/uk-28-day-rule/", "UK 28-day rule"),
@@ -78,6 +84,11 @@ gtag('config', 'G-2K72PP1KNB');
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="{ACCENT}">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -726,9 +737,7 @@ def build():
     with open(os.path.join(ROOT, "404.html"), "w") as f: f.write(html404)
 
     with open(os.path.join(ROOT, "favicon.svg"), "w") as f:
-        f.write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#F57F17"/>'
-                '<rect x="10" y="16" width="44" height="32" rx="5" stroke="#fff" stroke-width="5" fill="none"/>'
-                '<circle cx="32" cy="32" r="7" stroke="#fff" stroke-width="5" fill="none"/></svg>')
+        f.write(FAVICON_SVG)
 
     with open(os.path.join(ROOT, "robots.txt"), "w") as f:
         f.write(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")

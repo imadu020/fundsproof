@@ -42,6 +42,7 @@ def sisters():
         f'<span>{d}</span></span><span class="sister-go">Open →</span></a>'
         for n, m, c, u, d in SISTERS)
     return f"""<section class="sisters">
+  <p class="eyebrow">Keep exploring</p>
   <h2>Related sites</h2>
   <div class="sister-grid">{cards}</div>
 </section>
@@ -77,6 +78,9 @@ gtag('config', 'G-2K72PP1KNB');
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="{ACCENT}">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/style.css">
 {extra}</head>
 """
@@ -170,6 +174,7 @@ def directory():
             for n, u, l in entries)
         groups += f'<div class="fleet-group"><h3>{esc(gname)}</h3><ul>{links}</ul></div>'
     return ('<section class="fleet-dir" id="all-our-websites">\n'
+            '  <p class="eyebrow">The fleet</p>\n'
             '  <h2>All our websites</h2>\n'
             '  <p class="small">Every free tool and guide in the WebMint fleet — one family, no sign-ups.</p>\n'
             f'  <div class="fleet-grid">{groups}</div>\n'
@@ -269,7 +274,8 @@ def reg(path, title, desc, body, schema="page"):
     with open(out, "w") as f: f.write(html)
 
 CALC_HTML = """
-<section class="tool" aria-label="Proof of funds calculator">
+<section class="tool" id="calculator" aria-label="Proof of funds calculator">
+<p class="eyebrow">Calculator</p>
 <h2>Work out your figure</h2>
 <div class="tool-grid">
   <div class="field"><label for="fp-dest">Destination</label>
@@ -337,13 +343,51 @@ SEASON_HTML = """
 """
 
 def build():
-    body = ('<section class="hero"><p class="kicker">Student visa money, worked out for you</p>'
-      "<h1>How much money must be in the account? Your number, not a table's.</h1>"
-      '<p class="lede">Every country publishes a figure. None of them is your figure — yours depends on your course length, your city, and who is coming with you. FundsProof does the arithmetic the tables leave to you, then counts backwards to the date the money must land.</p><p class="small"><strong>Free — no sign-up, no account.</strong> Your figure appears the moment you change a field above.</p></section>'
+    sample_panel = (
+      '<div class="sample-panel" aria-label="Worked example of a saved plan">'
+      '<p class="eyebrow">Worked example</p>'
+      '<div class="sample-head"><strong>Example saved plan — Germany</strong>'
+      '<span class="chip">Example — not a real user\u2019s plan</span></div>'
+      '<table class="data"><tbody>'
+      '<tr><td>Living costs — 12 months at €992</td><td><strong>€11,904</strong></td></tr>'
+      '</tbody></table>'
+      '<p class="big-figure">Total to show: €11,904</p>'
+      '<p class="small">≈ PKR 3,892,608 at the planning rate saved with this plan (1 EUR = 327 PKR). Planning rate only — check today\u2019s real rate before you rely on the figure.</p>'
+      '<ul>'
+      '<li><label><input type="checkbox" disabled><span>Living costs — 12 months at €992: €11,904</span></label></li>'
+      '<li><label><input type="checkbox" disabled><span>Total to show: €11,904</span></label></li>'
+      '<li><label><input type="checkbox" disabled><span>Get your money-in date: run the seasoning planner for Germany</span></label></li>'
+      '</ul>'
+      '<p class="small"><strong>Seasoning:</strong> No seasoning rule — but the money moves first</p>'
+      '<p class="small">This worked example is built from the calculator\u2019s own Germany figures, in the same format a saved plan uses. It is an example of what your plan will look like — not a real user\u2019s result.</p>'
+      '</div>')
+    closing_band = (
+      '<section class="closing-band">'
+      '<p class="eyebrow on-deep">FundsProof</p>'
+      '<h2>Your number, not a table\u2019s.</h2>'
+      '<p>Work out the exact figure for your course, your family and your currency — and the date the money must be in the account.</p>'
+      '<p><a class="btn btn-light" href="#calculator">Work out your figure</a></p>'
+      '<p class="fine">Planning figures, not immigration advice. Amounts checked on 5 December 2026 against official sources named on each page; the figure your visa office applies on the day you submit is the one that counts.</p>'
+      '</section>')
+    body = ('<section class="hero-band"><p class="eyebrow on-deep">Student visa money, worked out for you</p>'
+      "<h1>How much money must be in the account? Your <span class=\"hl\">number</span>, not a table's.</h1>"
+      '<p class="lede">Every country publishes a figure. None of them is your figure — yours depends on your course length, your city, and who is coming with you. FundsProof does the arithmetic the tables leave to you, then counts backwards to the date the money must land.</p>'
+      '<p class="hero-free"><strong>Free — no sign-up, no account.</strong> Your figure updates the moment you change a field.</p>'
+      '<div class="proof-row">'
+      '<div class="stat"><span class="num">11</span><span class="lab">Destinations in the calculator</span></div>'
+      '<div class="stat"><span class="num">5</span><span class="lab">Home currencies shown — PKR, INR, BDT, NGN, USD</span></div>'
+      '<div class="stat"><span class="num">0</span><span class="lab">Sign-up or account needed</span></div>'
+      '</div>'
+      '<p class="proof-note">Figures checked 5 December 2026 against official sources — IRCC, the UK Home Office, the IND, MAECI and the others named in the table below.</p>'
       + CALC_HTML
-      + '<div class="ad-slot" data-slot="page-mid"></div>\n'
+      + sample_panel
+      + '</section>'
+      + '<div class="ad-slot ad-after-hero" data-slot="page-mid"></div>\n'
+      + '<section class="band band-white"><p class="eyebrow">Timing</p>'
       + h2("Then the second question: by when?")
       + p("Having the amount is half the test. The UK wants it held for 28 days in a row; Ireland reads six months of statements; Canada reads four. The <a href=\"/seasoning-planner/\">seasoning planner</a> counts backwards from your application date and tells you the day the money story must begin.")
+      + '</section>'
+      + '<section class="band band-tint bleed"><p class="eyebrow">Official figures</p>'
       + h2("The figures, and where each comes from")
       + table(["Destination", "The official figure", "Source basis"], [
         ["Germany", "€992 a month — €11,904 a year, blocked account", "BAföG-linked rate, unchanged through 2026"],
@@ -359,7 +403,11 @@ def build():
         ["Sweden", "SEK 10,656 a month + SEK 4,440 partner + SEK 2,664 per child", "Swedish Migration Agency maintenance requirement, 2026 applications"],
       ])
       + note("<strong>The USA is not in the calculator, on purpose.</strong> The US sets no national figure: the amount that rules your F-1 application is the one printed on your Form I-20 by your school. Any site quoting a single 'USA proof of funds' number is inventing it. <strong>Japan is out for the same reason:</strong> the Immigration Services Agency sets no fixed yen amount — your school sets its own benchmark when it sponsors your Certificate of Eligibility.")
-      + faq_block())
+      + '</section>'
+      + '<section class="band band-white"><p class="eyebrow">Questions</p>'
+      + faq_block()
+      + '</section>'
+      + closing_band)
     reg("/", "FundsProof — Student Visa Proof-of-Funds Calculator & Seasoning Planner (PKR, INR, BDT)",
         "Work out YOUR student-visa proof of funds across 11 destinations: course length, dependants and city in — the exact figure out, in EUR/GBP/CAD/AUD/NZD/SEK and in PKR, INR, BDT or NGN, plus the date the money must be in the account.",
         body, "appfaq")

@@ -301,6 +301,12 @@ CALC_HTML = """
     <input type="number" id="fp-rate" step="any" min="0"></div>
 </div>
 <div class="result" id="fp-result" aria-live="polite"></div>
+<div class="plan-bar">
+  <button type="button" class="btn" id="fp-save">Save this plan on this device</button>
+  <button type="button" class="btn btn-ghost" id="fp-download">Download my plan (.txt)</button>
+</div>
+<p class="small">Your saved plan stays in this browser, on this device only — nothing is sent anywhere, and there is no account. FundsProof is a planning tool: guidance only, not official or financial advice.</p>
+<div class="plan-panel" id="fp-plan" aria-live="polite"></div>
 </section>
 <script src="/assets/js/tool.js"></script>
 """
@@ -329,8 +335,9 @@ SEASON_HTML = """
 def build():
     body = ('<section class="hero"><p class="kicker">Student visa money, worked out for you</p>'
       "<h1>How much money must be in the account? Your number, not a table's.</h1>"
-      '<p class="lede">Every country publishes a figure. None of them is your figure — yours depends on your course length, your city, and who is coming with you. FundsProof does the arithmetic the tables leave to you, then counts backwards to the date the money must land.</p></section>'
+      '<p class="lede">Every country publishes a figure. None of them is your figure — yours depends on your course length, your city, and who is coming with you. FundsProof does the arithmetic the tables leave to you, then counts backwards to the date the money must land.</p><p class="small"><strong>Free — no sign-up, no account.</strong> Your figure appears the moment you change a field above.</p></section>'
       + CALC_HTML
+      + '<div class="ad-slot" data-slot="page-mid"></div>\n'
       + h2("Then the second question: by when?")
       + p("Having the amount is half the test. The UK wants it held for 28 days in a row; Ireland reads six months of statements; Canada reads four. The <a href=\"/seasoning-planner/\">seasoning planner</a> counts backwards from your application date and tells you the day the money story must begin.")
       + h2("The figures, and where each comes from")

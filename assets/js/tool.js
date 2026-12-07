@@ -235,8 +235,166 @@
     renderCalc();
   }
 
+  /* ---- Saved funds plan (device-only, localStorage) ----
+     Stores only the user's own inputs and the outputs computeFunds()
+     already produced for them — no figure is created or altered here. */
+  var PLAN_KEY = "fp_saved_plan_v1";
+  var SMARTLINK_URL = "https://araplhn.org/4/ca97e425e17595dd5180cf6df5787025";
+  var SMARTLINK_FLAG = "fp_smartlink_shown";
+
+  function currentInputs() {
+    return {
+      months: parseInt(el("fp-months").value, 10) || 12,
+      tier: el("fp-tier") ? el("fp-tier").value : "london",
+      spouse: el("fp-spouse").checked,
+      children: parseInt(el("fp-children").value, 10) || 0,
+      schoolChildren: parseInt(el("fp-school").value, 10) || 0,
+      deposit: el("fp-deposit") ? parseFloat(el("fp-deposit").value) || 0 : 0,
+      tuition: parseFloat(el("fp-tuition").value) || 0
+    };
+  }
+
+  function snapshotPlan() {
+    var dest = el("fp-dest").value;
+    var o = currentInputs();
+    var r = computeFunds(dest, o);
+    if (!r) return null;
+    var home = el("fp-home").value;
+    var rate = parseFloat(el("fp-rate").value) || 0;
+    return {
+      dest: dest, destName: r.dest.name, sym: r.dest.sym, cur: r.dest.cur,
+      inputs: { months: o.months, tier: o.tier, spouse: o.spouse, children: o.children,
+        schoolChildren: o.schoolChildren, deposit: o.deposit, tuition: o.tuition,
+        home: home, rate: rate },
+      lines: r.lines, total: r.total,
+      homeTotal: rate > 0 ? Math.round(r.total * rate) : null,
+      savedOn: new Date().toISOString().slice(0, 10),
+      checks: {}
+    };
+  }
+
+  function loadPlan() {
+    try {
+      var p = JSON.parse(localStorage.getItem(PLAN_KEY));
+      return p && p.lines && typeof p.total === "number" ? p : null;
+    } catch (e) { return null; }
+  }
+  function storePlan(p) { try { localStorage.setItem(PLAN_KEY, JSON.stringify(p)); } catch (e) {} }
+
+  function checklistItems(p) {
+    var items = p.lines.map(function (l) {
+      if (l[1] === 0 && l[0] === "Dependants") {
+        return "Dependants — see the destination note under the calculator for how this destination proves dependant money";
+      }
+      return l[0] + ": " + fmtMoney(p.sym, l[1]);
+    });
+    items.push("Total to show: " + fmtMoney(p.sym, p.total));
+    items.push("Get your money-in date: run the seasoning planner for " + p.destName);
+    return items;
+  }
+
+  function renderPlan() {
+    var panel = el("fp-plan");
+    if (!panel) return;
+    var p = loadPlan();
+    if (!p) { panel.innerHTML = ""; return; }
+    var html = "<h3>Your saved plan — " + p.destName + "</h3>";
+    html += '<p class="big-figure">Total to show: ' + fmtMoney(p.sym, p.total) + "</p>";
+    if (p.homeTotal) {
+      html += '<p class="small">\u2248 ' + p.inputs.home + " " + p.homeTotal.toLocaleString("en-US") +
+        " at the planning rate saved with this plan (1 " + p.cur + " = " + p.inputs.rate + " " + p.inputs.home +
+        "). Planning rate only \u2014 check today\u2019s real rate before you rely on the figure.</p>";
+    }
+    html += '<p class="small">Saved on this device on ' + p.savedOn +
+      ". Stored only in this browser \u2014 clearing browser data deletes it.</p><ul>";
+    checklistItems(p).forEach(function (t, i) {
+      html += '<li><label><input type="checkbox" data-check="' + i + '"' + (p.checks[i] ? " checked" : "") +
+        "><span>" + t + "</span></label></li>";
+    });
+    html += '</ul><div class="plan-actions"><button type="button" class="btn" id="fp-restore">Restore these inputs</button>' +
+      '<button type="button" class="btn btn-ghost" id="fp-clear">Delete saved plan</button></div>';
+    panel.innerHTML = html;
+    panel.querySelectorAll("[data-check]").forEach(function (cb) {
+      cb.addEventListener("change", function () {
+        var cur = loadPlan();
+        if (!cur) return;
+        cur.checks[cb.getAttribute("data-check")] = cb.checked;
+        storePlan(cur);
+      });
+    });
+    el("fp-restore").addEventListener("click", restorePlan);
+    el("fp-clear").addEventListener("click", function () {
+      try { localStorage.removeItem(PLAN_KEY); } catch (e) {}
+      renderPlan();
+    });
+  }
+
+  function restorePlan() {
+    var p = loadPlan();
+    if (!p) return;
+    el("fp-dest").value = p.dest;
+    el("fp-months").value = p.inputs.months;
+    if (el("fp-tier")) el("fp-tier").value = p.inputs.tier || "london";
+    el("fp-spouse").checked = !!p.inputs.spouse;
+    el("fp-children").value = p.inputs.children;
+    if (el("fp-school")) el("fp-school").value = p.inputs.schoolChildren;
+    if (el("fp-deposit")) el("fp-deposit").value = p.inputs.deposit;
+    el("fp-tuition").value = p.inputs.tuition;
+    el("fp-home").value = p.inputs.home || "PKR";
+    syncDest();
+    if (p.inputs.rate) { el("fp-rate").value = p.inputs.rate; renderCalc(); }
+  }
+
+  function planText(p) {
+    var out = ["FundsProof \u2014 my proof-of-funds plan", "Destination: " + p.destName, ""];
+    p.lines.forEach(function (l) {
+      if (l[1] === 0 && l[0] === "Dependants") {
+        out.push("Dependants: see the destination note on fundsproof.pages.dev for how this destination proves dependant money");
+      } else {
+        out.push(l[0] + ": " + fmtMoney(p.sym, l[1]));
+      }
+    });
+    out.push("", "Total to show: " + fmtMoney(p.sym, p.total));
+    if (p.homeTotal) {
+      out.push("\u2248 " + p.inputs.home + " " + p.homeTotal.toLocaleString("en-US") +
+        " at the planning rate in this plan (1 " + p.cur + " = " + p.inputs.rate + " " + p.inputs.home +
+        "). Planning rate only \u2014 not a live rate.");
+    }
+    out.push("", "Next step: run the seasoning planner for your money-in date:",
+      "https://fundsproof.pages.dev/seasoning-planner/", "",
+      "Planning figures, not immigration advice. Amounts checked on 5 December 2026 against official sources named on fundsproof.pages.dev. The figure your visa office applies on the day you submit is the one that counts.");
+    return out.join("\n");
+  }
+
+  function downloadPlan() {
+    var p = snapshotPlan();
+    if (!p) return;
+    var blob = new Blob([planText(p)], { type: "text/plain" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "fundsproof-plan-" + p.dest + ".txt";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    /* The footer's Sponsored Smartlink, opened once per session alongside a
+       genuine download. The download itself is never touched or gated. */
+    try {
+      if (!sessionStorage.getItem(SMARTLINK_FLAG)) {
+        sessionStorage.setItem(SMARTLINK_FLAG, "1");
+        window.open(SMARTLINK_URL, "_blank", "noopener");
+      }
+    } catch (e) {}
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     if (el("fp-dest")) {
+      if (el("fp-save")) el("fp-save").addEventListener("click", function () {
+        var p = snapshotPlan();
+        if (p) { storePlan(p); renderPlan(); }
+      });
+      if (el("fp-download")) el("fp-download").addEventListener("click", downloadPlan);
+      renderPlan();
       ["fp-dest", "fp-months", "fp-tier", "fp-children", "fp-school", "fp-tuition", "fp-home", "fp-rate", "fp-deposit"].forEach(function (id) {
         if (!el(id)) return;
         el(id).addEventListener("input", id === "fp-dest" || id === "fp-home" ? syncDest : renderCalc);

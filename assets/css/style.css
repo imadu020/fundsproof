@@ -65,6 +65,18 @@ ul.notes li{margin:.45em 0}
 input[type="date"],input[type="number"]{width:100%;padding:12px;border:1px solid #b9c9dc;border-radius:10px;font-size:1rem;background:#fff}
 .btn{display:inline-block;background:var(--accent);color:#fff;border:none;border-radius:10px;padding:12px 22px;font-size:1rem;font-weight:700;cursor:pointer}
 .btn:hover{background:var(--accent-dark)}
+.plan-bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn-ghost{background:#fff;color:var(--accent-dark);border:2px solid var(--accent)}
+.btn-ghost:hover{background:var(--soft);color:var(--accent-dark)}
+.plan-panel:empty{display:none}
+.plan-panel{background:#fff;border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:12px;padding:14px 18px;margin-top:16px}
+.plan-panel h3{margin-top:0}
+.plan-panel ul{list-style:none;padding:0;margin:10px 0}
+.plan-panel li{margin:.45em 0}
+.plan-panel li label{display:flex;gap:9px;align-items:flex-start;cursor:pointer}
+.plan-panel li input{margin-top:5px}
+.plan-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.plan-actions .btn{padding:9px 16px;font-size:.95rem}
 @media (max-width:640px){h1{font-size:1.65rem}.hero{padding-top:24px}}
 /* sisters */
 .sisters{margin-top:44px}

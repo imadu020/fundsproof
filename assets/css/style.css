@@ -167,3 +167,27 @@ button,input,select,textarea{font:inherit}
   *,*::before,*::after{transition:none !important;animation:none !important}
   .btn:hover,.card:hover{transform:none}
 }
+
+/* Phase 2 (8 Dec 2026) — mobile tap targets, table wrap, CLS, reveal, have-bar */
+.main-nav a{min-height:44px;display:inline-flex;align-items:center;padding:10px 12px}
+.plan-panel li label,.sample-panel li label{min-height:44px;align-items:center;padding:6px 0}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.table-wrap table.data{min-width:0}
+.result{border:2px solid var(--brand);border-radius:var(--r-l);box-shadow:var(--sh-2);padding:18px;background:#fff}
+.result:empty{border:none;box-shadow:none;padding:0}
+.have-bar-wrap{height:14px;background:var(--tint-2);border-radius:var(--r-pill);overflow:hidden;margin:12px 0 6px}
+.have-bar{height:100%;background:var(--brand);border-radius:var(--r-pill);transition:width .6s cubic-bezier(.2,.7,.2,1)}
+.checked-line{font-size:.92rem;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin-top:18px}
+/* CLS reserves: leader 90px, box 250px, plus 17px label space when filled */
+.ad-slot[data-slot="page-top"]{min-height:90px}
+.ad-slot[data-slot="page-mid"],.ad-slot[data-slot="page-bottom"]{min-height:250px}
+.ad-slot.filled{min-height:calc(250px + 23px)}
+.ad-slot.leader-slot.filled{min-height:calc(90px + 23px)}
+@media (max-width:760px){.ad-slot.leader-slot{min-height:0}}
+/* Scroll reveal — one motion system */
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s cubic-bezier(.2,.7,.2,1),transform .6s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  .reveal{opacity:1 !important;transform:none !important;transition:none !important}
+  .have-bar{transition:none !important}
+}

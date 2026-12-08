@@ -13,7 +13,7 @@
       season: { kind: "blocked", days: 0 } },
     canada: { name: "Canada", cur: "CAD", sym: "$",
       table: { 1: 23448, 2: 29192, 3: 35888, 4: 43572, 5: 49419, 6: 55736, 7: 62054 }, extraPer: 6318,
-      season: { kind: "statements", months: 4 } },
+      season: { kind: "statements", months: 6 } },
     uk: { name: "United Kingdom", cur: "GBP", sym: "£",
       tiers: { london: { label: "London", monthly: 1570, depMonthly: 845 },
                outside: { label: "Outside London", monthly: 1203, depMonthly: 680 } },
@@ -221,7 +221,17 @@
     return items;
   }
 
-  var api = { DEST: DEST, RATES: RATES, computeFunds: computeFunds, seasoning: seasoning, fmt: fmt, addDays: addDays, addMonths: addMonths, timelineModel: timelineModel, statementChecklist: statementChecklist, fmtMoneyStr: fmtMoneyStr };
+
+  function shortfall(total, have) {
+    if (have === null || have === undefined || have === "" || isNaN(Number(have))) return null;
+    var h = Math.max(0, Number(have));
+    return { have: h, need: total, gap: Math.max(0, total - h), surplus: Math.max(0, h - total), pct: total > 0 ? Math.max(0, Math.min(100, h / total * 100)) : 100 };
+  }
+  var QUEBEC_SINGLE = 24617;
+  var QUEBEC_NOTE = "Quebec: Quebec uses its own amounts through MIFI — CAD 24,617 for one person from 1 January 2026. Dependant amounts differ from the IRCC table; check the official Quebec source.";
+  function resolveDownloadPlan(saved, current) { return saved || current; }
+  function isSavedDownload(saved, current) { return !!saved; }
+  var api = { DEST: DEST, RATES: RATES, computeFunds: computeFunds, seasoning: seasoning, fmt: fmt, addDays: addDays, addMonths: addMonths, timelineModel: timelineModel, statementChecklist: statementChecklist, fmtMoneyStr: fmtMoneyStr, shortfall: shortfall, QUEBEC_SINGLE: QUEBEC_SINGLE, QUEBEC_NOTE: QUEBEC_NOTE, resolveDownloadPlan: resolveDownloadPlan, isSavedDownload: isSavedDownload };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
 
   function el(id) { return document.getElementById(id); }
@@ -236,12 +246,13 @@
       children: parseInt(el("fp-children").value, 10) || 0,
       schoolChildren: parseInt(el("fp-school").value, 10) || 0,
       deposit: el("fp-deposit") ? parseFloat(el("fp-deposit").value) || 0 : 0,
-      tuition: parseFloat(el("fp-tuition").value) || 0
+      tuition: parseFloat(el("fp-tuition").value) || 0,
+      have: el("fp-have") ? parseFloat(el("fp-have").value) : NaN
     };
     var r = computeFunds(dest, o);
     var out = el("fp-result");
     if (!r) { out.innerHTML = ""; return; }
-    var html = '<table class="data"><tbody>';
+    var html = '<div class="table-wrap"><table class="data"><tbody>';
     r.lines.forEach(function (l) {
       if (l[1] === 0 && l[0] === "Dependants") {
         html += "<tr><td>Dependants</td><td>See the note below — this destination proves dependant money its own way</td></tr>";
@@ -249,28 +260,48 @@
         html += "<tr><td>" + l[0] + "</td><td><strong>" + fmtMoney(r.dest.sym, l[1]) + "</strong></td></tr>";
       }
     });
-    html += "</tbody></table>";
+    html += "</tbody></table></div>";
     html += '<p class="big-figure">Total to show: ' + fmtMoney(r.dest.sym, r.total) + "</p>";
+    html += '<p class="small">Course length used: ' + r.months + ' month' + (r.months > 1 ? 's' : '') + '</p>';
+    var sf = shortfall(r.total, o.have);
+    if (sf) {
+      html += '<div class="have-bar-wrap"><div class="have-bar" style="width:' + sf.pct + '%"></div></div>';
+      html += '<p class="small">You have: ' + fmtMoney(r.dest.sym, sf.have) + ' of ' + fmtMoney(r.dest.sym, sf.need) + '</p>';
+      if (sf.gap > 0) html += '<p class="big-figure">You still need ' + fmtMoney(r.dest.sym, sf.gap) + ' more</p>';
+      else html += '<p class="small">You have ' + fmtMoney(r.dest.sym, sf.surplus) + ' more than the minimum \u2014 keep the buffer; rates move.</p>';
+    }
     var home = el("fp-home").value;
     var rate = parseFloat(el("fp-rate").value) || 0;
     if (rate > 0) {
       html += '<p class="big-figure">≈ ' + home + " " + Math.round(r.total * rate).toLocaleString("en-US") + "</p>";
       html += '<p class="small">Converted at the planning rate you set (1 ' + r.dest.cur + " = " + rate + " " + home + "). Planning rate only — check today\u2019s real rate before you rely on the figure.</p>";
+    } else {
+      html += '<p class="small">Add a planning rate to see the home-currency figure.</p>';
     }
+    if (dest === "germany") html += '<p class="small">Opening a blocked account costs provider fees on top of \u20ac11,904 \u2014 e.g. Expatrio \u2248 \u20ac227 and Fintiba \u2248 \u20ac277.80 in the first year (fees checked December 2026; information only, no recommendation). Keep separate arrival cash for the first weeks, because blocked-account payouts start only after arrival and registration.</p>';
     if (dest === "germany") html += '<p class="small">Germany proves the first year only: €992 a month, €11,904 for 12 months. A longer course is re-proven at residence-permit renewal. A spouse joining you needs their own livelihood proof on top — embassies commonly look for a further €992 a month equivalent; confirm the exact ask with your German mission.</p>';
     if (dest === "france") html += '<p class="small">France: €877.50 a month since 1 August 2026 (47% of the gross SMIC — the figure now moves with the minimum wage). Family members are not covered by the student figure; a spouse normally comes on their own status.</p>';
     if (dest === "ireland") html += '<p class="small">Ireland: €12,000 a year for living costs, on top of tuition, evidenced with six months of bank statements.</p>';
     if (dest === "netherlands") html += '<p class="small">Netherlands: the IND study norm for higher education (hbo/university) in 2026 is €1,130.77 a month — €13,569.24 for 12 months. The secondary/vocational (mbo) norm is lower, €928.58 a month. A partner or children need their own separate means on top; the IND publishes financier amounts rather than a simple per-person add-on, so check ind.nl for your family case.</p>';
     if (dest === "spain") html += '<p class="small">Spain: the student figure is 100% of the IPREM — €600 a month in 2026 — with 75% of IPREM (€450) for the first accompanying family member and 50% (€300) for each further one, per the Spanish consulates\u2019 published checklists. Prepaid accommodation for the whole stay can be deducted. Consulates set their own evidence lists; expect recent bank statements.</p>';
+    if (dest === "italy" && o.months < 12) html += '<p class="small">Italy publishes an annual amount for the first year of enrolment. If your course is shorter, confirm with your consulate whether a pro-rated amount is accepted before relying on the lower figure.</p>';
     if (dest === "italy") html += '<p class="small">Italy: €10,179.85 a year for university-enrolment visas for the 2026/27 and 2027/28 academic years, per the Italian Foreign Ministry (MAECI). Funds must be lawful and traceable — your own, or family up to the fourth degree of kinship. Other study-visa types use a different table (fixed plus daily amounts), so confirm with your consulate.</p>';
     if (dest === "newzealand") html += '<p class="small">New Zealand: Immigration New Zealand requires NZ$20,000 a year for tertiary study (NZ$1,667 a month for courses under a year), plus tuition and money for outward travel. School-age students (years 1–13) need NZ$17,000 a year. Some applicants are directed to the Funds Transfer Scheme after approval in principle.</p>';
     if (dest === "sweden") html += '<p class="small">Sweden: the Migration Agency maintenance requirement for 2026 applications is SEK 10,656 a month, shown for the whole permit period — unlike most destinations, Sweden does not stop at the first year. Free housing from your institution lowers it by SEK 4,736 a month and free food by SEK 2,960 a month; the calculator uses the standard amounts.</p>';
-    if (dest === "canada") html += '<p class="small">Canada: IRCC figures from 1 September 2026, for all provinces except Quebec (Quebec sets its own amounts). Tuition and travel come on top of the living figure.</p>';
+    if (dest === "canada") html += '<p class="small">Canada: IRCC figures from 1 September 2026, for all provinces except Quebec (Quebec sets its own amounts). Tuition and travel come on top of the living figure. IRCC sets a first-year figure \u2014 a longer course does not raise the amount to show for year one.</p><p class="small"><strong>Studying in Quebec?</strong> Quebec uses its own amounts through MIFI \u2014 CAD 24,617 for one person from 1 January 2026, and dependant amounts differ. See the <a href="https://www.quebec.ca/en/education/study-quebec/required-conditions/costs-studies" target="_blank" rel="noopener">official Quebec source</a>.</p>';
     if (dest === "australia") html += '<p class="small">Australia: amounts in force since 10 May 2024. Note that since 2 October 2026 most students can no longer include family members at all — see the Family Rights Atlas link in the footer topics. First-year course fees come on top.</p>';
     html += '<p class="fine-note">Figures checked 5 December 2026 against official sources. This is a planning calculator, not immigration advice — your visa office\u2019s figure on the day you apply is the one that counts.</p>';
     out.innerHTML = html;
   }
 
+  function renderApplyHint() {
+    var hint = el("fp-apply-hint");
+    if (!hint) return;
+    var dEl = el("fp-apply-date");
+    if (!dEl || !dEl.value) { hint.textContent = ""; return; }
+    var sr = seasoning(el("fp-dest").value, dEl.value);
+    hint.textContent = sr ? ("Money must be in by: " + sr.headline) : "";
+  }
   function renderSeason() {
     var dest = el("fs-dest").value;
     var date = el("fs-date").value;
@@ -307,7 +338,8 @@
       children: parseInt(el("fp-children").value, 10) || 0,
       schoolChildren: parseInt(el("fp-school").value, 10) || 0,
       deposit: el("fp-deposit") ? parseFloat(el("fp-deposit").value) || 0 : 0,
-      tuition: parseFloat(el("fp-tuition").value) || 0
+      tuition: parseFloat(el("fp-tuition").value) || 0,
+      have: el("fp-have") ? parseFloat(el("fp-have").value) : NaN
     };
   }
 
@@ -331,7 +363,7 @@
       dest: dest, destName: r.dest.name, sym: r.dest.sym, cur: r.dest.cur,
       inputs: { months: o.months, tier: o.tier, spouse: o.spouse, children: o.children,
         schoolChildren: o.schoolChildren, deposit: o.deposit, tuition: o.tuition,
-        home: home, rate: rate },
+        home: home, rate: rate, have: (o.have === "" || o.have === undefined || isNaN(Number(o.have))) ? null : Number(o.have) },
       lines: r.lines, total: r.total,
       homeTotal: rate > 0 ? Math.round(r.total * rate) : null,
       savedOn: new Date().toISOString().slice(0, 10),
@@ -372,6 +404,14 @@
       html += '<p class="small">\u2248 ' + p.inputs.home + " " + p.homeTotal.toLocaleString("en-US") +
         " at the planning rate saved with this plan (1 " + p.cur + " = " + p.inputs.rate + " " + p.inputs.home +
         "). Planning rate only \u2014 check today\u2019s real rate before you rely on the figure.</p>";
+    }
+    if (p.inputs && p.inputs.have !== null && p.inputs.have !== undefined) {
+      var psf = shortfall(p.total, p.inputs.have);
+      if (psf) {
+        html += '<p class="small">You have: ' + fmtMoney(p.sym, psf.have) + '</p>';
+        if (psf.gap > 0) html += '<p class="small">You still need ' + fmtMoney(p.sym, psf.gap) + ' more</p>';
+        else html += '<p class="small">You have ' + fmtMoney(p.sym, psf.surplus) + ' more than the minimum \u2014 keep the buffer; rates move.</p>';
+      }
     }
     html += '<p class="small">Saved on this device on ' + p.savedOn +
       ". Stored only in this browser \u2014 clearing browser data deletes it.</p><ul>";
@@ -443,14 +483,15 @@
     if (el("fp-school")) el("fp-school").value = p.inputs.schoolChildren;
     if (el("fp-deposit")) el("fp-deposit").value = p.inputs.deposit;
     el("fp-tuition").value = p.inputs.tuition;
+    if (el("fp-have")) el("fp-have").value = (p.inputs.have === null || p.inputs.have === undefined) ? "" : p.inputs.have;
     el("fp-home").value = p.inputs.home || "PKR";
     if (el("fp-apply-date")) el("fp-apply-date").value = p.season && p.season.applyISO ? p.season.applyISO : "";
     syncDest();
     if (p.inputs.rate) { el("fp-rate").value = p.inputs.rate; renderCalc(); }
   }
 
-  function planText(p) {
-    var out = ["FundsProof \u2014 my proof-of-funds plan", "Destination: " + p.destName, ""];
+  function planText(p, isSaved) {
+    var out = [isSaved ? "FundsProof \u2014 my saved proof-of-funds plan" : "FundsProof \u2014 current on-screen figures (not a saved plan)", "Destination: " + p.destName, ""];
     p.lines.forEach(function (l) {
       if (l[1] === 0 && l[0] === "Dependants") {
         out.push("Dependants: see the destination note on fundsproof.pages.dev for how this destination proves dependant money");
@@ -459,6 +500,14 @@
       }
     });
     out.push("", "Total to show: " + fmtMoney(p.sym, p.total));
+    if (p.inputs && p.inputs.have !== null && p.inputs.have !== undefined) {
+      var tsf = shortfall(p.total, p.inputs.have);
+      if (tsf) {
+        out.push("You have: " + fmtMoney(p.sym, tsf.have));
+        if (tsf.gap > 0) out.push("You still need: " + fmtMoney(p.sym, tsf.gap) + " more");
+        else out.push("Surplus over the minimum: " + fmtMoney(p.sym, tsf.surplus) + " \u2014 keep the buffer; rates move");
+      }
+    }
     if (p.homeTotal) {
       out.push("\u2248 " + p.inputs.home + " " + p.homeTotal.toLocaleString("en-US") +
         " at the planning rate in this plan (1 " + p.cur + " = " + p.inputs.rate + " " + p.inputs.home +
@@ -471,9 +520,10 @@
   }
 
   function downloadPlan() {
-    var p = snapshotPlan();
+    var saved = loadPlan();
+    var p = resolveDownloadPlan(saved, snapshotPlan());
     if (!p) return;
-    var blob = new Blob([planText(p)], { type: "text/plain" });
+    var blob = new Blob([planText(p, !!saved)], { type: "text/plain" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "fundsproof-plan-" + p.dest + ".txt";
@@ -499,12 +549,13 @@
       });
       if (el("fp-download")) el("fp-download").addEventListener("click", downloadPlan);
       renderPlan();
-      ["fp-dest", "fp-months", "fp-tier", "fp-children", "fp-school", "fp-tuition", "fp-home", "fp-rate", "fp-deposit"].forEach(function (id) {
+      ["fp-dest", "fp-months", "fp-tier", "fp-children", "fp-school", "fp-tuition", "fp-home", "fp-rate", "fp-deposit", "fp-have"].forEach(function (id) {
         if (!el(id)) return;
         el(id).addEventListener("input", id === "fp-dest" || id === "fp-home" ? syncDest : renderCalc);
         el(id).addEventListener("change", id === "fp-dest" || id === "fp-home" ? syncDest : renderCalc);
       });
       el("fp-spouse").addEventListener("change", renderCalc);
+      if (el("fp-apply-date")) { el("fp-apply-date").addEventListener("input", renderApplyHint); el("fp-apply-date").addEventListener("change", renderApplyHint); el("fp-dest").addEventListener("change", renderApplyHint); }
       syncDest();
     }
     if (el("fs-dest")) {

@@ -53,7 +53,7 @@ ok(tmUK.points[0].iso <= tmUK.points[1].iso && tmUK.points[1].iso <= tmUK.points
   "three dates sit in the engine's own order (deposit → seasoned → statement)");
 
 const caSeason = seededSeason("canada", "2027-06-15");
-eq(caSeason.dates.deposit, "2027-02-15", "Canada deposit date is the engine's own addMonths(apply,-4)");
+eq(caSeason.dates.deposit, "2026-12-15", "Canada deposit date is the engine's own addMonths(apply,-6)");
 eq(caSeason.dates.statement, "2027-06-15", "Canada statement date is the engine's own application date");
 const tmCA = api.timelineModel(caSeason, "2027-04-16");
 ok(tmCA.points[0].iso <= tmCA.points[1].iso && tmCA.points[1].iso <= tmCA.points[2].iso,
@@ -100,6 +100,42 @@ includes(api.statementChecklist(dePlan)[0], dePlan.season.headline, "no-date pla
 const home = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 includes(home, 'id="fp-apply-date"', "homepage carries the planned-application-date field");
 includes(home, 'data-slot="page-mid"', "Wave 4 page-mid ad slot still present");
+
+/* ---- Part 3: Phase 2 (8 Dec 2026) ---- */
+const sfGap = api.shortfall(11904, 5000);
+eq(sfGap.gap, 6904, "shortfall gap: 11904 - 5000 = 6904 exactly");
+eq(sfGap.surplus, 0, "shortfall gap case has no surplus");
+eq(sfGap.have, 5000, "shortfall returns the have amount");
+const sfSur = api.shortfall(11904, 15000);
+eq(sfSur.gap, 0, "surplus case has no gap");
+eq(sfSur.surplus, 3096, "surplus: 15000 - 11904 = 3096 exactly");
+eq(sfSur.pct, 100, "surplus bar caps at 100%");
+eq(api.shortfall(11904, ""), null, "empty have hides the shortfall feature");
+eq(api.shortfall(11904, null), null, "null have hides the shortfall feature");
+eq(api.shortfall(11904, undefined), null, "undefined have hides the shortfall feature");
+eq(api.QUEBEC_SINGLE, 24617, "Quebec single-person MIFI figure CAD 24,617");
+includes(api.QUEBEC_NOTE, "24,617", "Quebec note carries the MIFI figure");
+includes(api.QUEBEC_NOTE, "MIFI", "Quebec note names MIFI");
+const savedPlan = { dest: "germany", total: 11904 };
+const currentPlan = { dest: "france", total: 10530 };
+eq(api.resolveDownloadPlan(savedPlan, currentPlan), savedPlan, "download uses the SAVED plan when one exists");
+eq(api.resolveDownloadPlan(null, currentPlan), currentPlan, "download falls back to current figures when no plan saved");
+eq(api.isSavedDownload(savedPlan, currentPlan), true, "saved download is flagged as saved");
+eq(api.isSavedDownload(null, currentPlan), false, "unsaved download is flagged as current figures");
+includes(api.seasoning("canada", "2027-06-15").text, "6 months", "Canada seasoning text says 6 months");
+const caPage = fs.readFileSync(path.join(__dirname, "..", "canada-proof-of-funds", "index.html"), "utf8");
+includes(caPage, "CAD 24,617", "Canada page carries the Quebec MIFI row");
+includes(caPage, "six months of statements", "Canada page uses the 6-month statement window");
+includes(home, 'id="fp-have"', "homepage carries the funds-you-already-have input");
+includes(home, 'id="fp-apply-hint"', "homepage carries the apply-date feedback line");
+includes(fs.readFileSync(path.join(__dirname, "..", "assets", "js", "tool.js"), "utf8"), "CAD 24,617", "calculator source carries the Quebec MIFI note");
+const dePage = fs.readFileSync(path.join(__dirname, "..", "germany-blocked-account", "index.html"), "utf8");
+includes(dePage, "Expatrio", "Germany page names Expatrio provider fee");
+includes(dePage, "277.80", "Germany page carries the Fintiba first-year fee");
+const priv = fs.readFileSync(path.join(__dirname, "..", "privacy", "index.html"), "utf8");
+includes(priv, "G-2K72PP1KNB", "privacy page discloses Google Analytics ID");
+includes(priv, "localStorage", "privacy page discloses localStorage plan storage");
+includes(priv, "sponsored tab", "privacy page discloses the sponsored tab on first download");
 
 console.log(pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

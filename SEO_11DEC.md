@@ -68,3 +68,9 @@ Pakistan search intent) had only a homepage note; no document-checklist tool.
   layout engine); checklist tick rows set to 44px min-height by CSS.
 - Page-mid/page-bottom still share one Adsterra key (console item, untouched).
 - GSC query data still parked until the websites login is available.
+
+## Ship record
+- Commit 556f12c on master, pushed and ls-remote verified; live-verified 200
+  with new content: /, /ireland-study-funds/, /usa-f1-proof-of-funds/,
+  /bank-statement-checklist/, /sitemap.xml.
+- IndexNow: 20 URLs submitted, HTTP 200 from both api.indexnow.org and Bing.

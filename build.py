@@ -4,7 +4,7 @@ Run: python3 build.py. Colour: hard deep amber #F57F17 on pure white.
 Figures checked 5 Dec 2026: Germany (BAfoG-linked €992/mo), IRCC table from
 1 Sep 2026, UK Statement of Changes HC 584 (rates from 30 Nov 2026), France
 Decree 2026-526 (€877.50 from 1 Aug 2026), Australia LIN 19/198 amounts
-(10 May 2024), Irish Immigration guidance (€12,000 + 6-month statements),
+(10 May 2024), Irish Immigration guidance (€10,000/yr over 8 months, €833/mo capped €6,665 at 8 months or less, 6-month statements; rechecked 11 Dec 2026),
 IND study amounts 2026 (€1,130.77/mo higher education), MAECI Italy
 €10,179.85/yr (AY 2026/27-2027/28), INZ NZ$20,000/yr, Migrationsverket
 SEK 10,656/mo (2026), Spain 100% IPREM = €600/mo (consulate checklists).
@@ -81,7 +81,10 @@ gtag('config', 'G-2K72PP1KNB');
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{BASE}{path}">
 <meta property="og:image" content="{BASE}/assets/og.png">
+<meta property="og:image:alt" content="FundsProof — student visa proof-of-funds calculator">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{title}">
+<meta name="twitter:description" content="{desc}">
 <meta name="theme-color" content="{ACCENT}">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
@@ -196,7 +199,7 @@ def footer():
 <footer class="site-footer">
   <div class="wrap">
     <p><strong>{NAME}</strong> — the student-visa proof-of-funds calculator. Tables tell you a country's figure; FundsProof works out <em>your</em> figure — your course length, your family, your currency — and the date your money must be in the account. An independent planning tool, not a government website.</p>
-    <p class="foot-links"><a href="/">Calculator</a> · <a href="/seasoning-planner/">Seasoning planner</a> · <a href="/canada-proof-of-funds/">Canada</a> · <a href="/australia-funds/">Australia</a> · <a href="/france-877-50/">France</a> · <a href="/italy-10179-85/">Italy</a> · <a href="/netherlands-study-funds/">Netherlands</a> · <a href="/new-zealand-student-funds/">New Zealand</a> · <a href="/sweden-maintenance-requirement/">Sweden</a> · <a href="/spain-iprem/">Spain</a> · <a href="/cheapest-destinations/">Cheapest doors</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/#all-our-websites">All our websites</a> · <a href="https://araplhn.org/4/ca97e425e17595dd5180cf6df5787025" target="_blank" rel="sponsored noopener">Sponsored</a></p>
+    <p class="foot-links"><a href="/">Calculator</a> · <a href="/seasoning-planner/">Seasoning planner</a> · <a href="/canada-proof-of-funds/">Canada</a> · <a href="/australia-funds/">Australia</a> · <a href="/france-877-50/">France</a> · <a href="/italy-10179-85/">Italy</a> · <a href="/netherlands-study-funds/">Netherlands</a> · <a href="/new-zealand-student-funds/">New Zealand</a> · <a href="/sweden-maintenance-requirement/">Sweden</a> · <a href="/spain-iprem/">Spain</a> · <a href="/ireland-study-funds/">Ireland</a> · <a href="/usa-f1-proof-of-funds/">USA F-1</a> · <a href="/bank-statement-checklist/">Statement checklist</a> · <a href="/cheapest-destinations/">Cheapest doors</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/#all-our-websites">All our websites</a> · <a href="https://araplhn.org/4/ca97e425e17595dd5180cf6df5787025" target="_blank" rel="sponsored noopener">Sponsored</a></p>
     <p class="foot-note">Planning figures, not immigration advice. Amounts checked on {CHECKED_LONG} against official sources named on each page. Exchange rates shown are editable planning rates, not live rates. The figure your visa office applies on the day you submit is the one that counts.</p>
   </div>
 </footer>
@@ -231,6 +234,10 @@ FAQ_ITEMS = [
      "Immigration New Zealand requires NZ$20,000 for each year of tertiary study, or NZ$1,667 for each month if your course is shorter than a year — plus tuition fees and enough for outward travel."),
     ("Is there a fixed proof-of-funds amount for a US student visa?",
      "No. The United States sets no national figure. The amount that governs an F-1 application is the total printed on the Form I-20 issued by your school, which is why FundsProof does not list a USA figure."),
+    ("How much proof of funds does Ireland require for a student visa?",
+     "Immediate access to at least \u20ac10,000 for the academic year if your course runs over 8 months; \u20ac833 a month or \u20ac6,665 in total, whichever is less, for courses of 8 months or less (Irish Immigration, checked 11 December 2026). Tuition comes on top, and you must show six months of bank statements \u2014 yours and your sponsor's. Sites quoting \u20ac12,000 are overstating the official figure."),
+    ("How many months of bank statements do I need for a student visa?",
+     "It depends on the country: the UK requires the full amount held for 28 consecutive days with the statement dated within 31 days of applying; Ireland and Canada read six months of statements; France's consulates commonly read three; Germany instead requires the blocked-account confirmation. The FundsProof bank-statement checklist builds your exact list by destination."),
     ("Whose bank account counts for a UK student visa?",
      "Yours, or a parent's or legal guardian's — with a birth certificate proving the relationship and the parent's written consent. A sibling's, uncle's or family friend's account does not count for the UK, however genuine the support."),
 ]
@@ -280,6 +287,8 @@ SOURCE_LINES = {
   "/italy-10179-85/": 'Source: <a href="https://www.esteri.it/en/servizi-consolari-e-visti/ingressosoggiornoinitalia/visto-di-studio/" target="_blank" rel="noopener">Italian Ministry of Foreign Affairs \u2014 Study in Italy (esteri.it)</a>.',
   "/sweden-maintenance-requirement/": 'Source: <a href="https://www.migrationsverket.se/English/Private-individuals/Studying-in-Sweden.html" target="_blank" rel="noopener">Swedish Migration Agency \u2014 studying in Sweden</a>.',
   "/germany-blocked-account/": 'Source: <a href="https://www.auswaertiges-amt.de/en/visa-service" target="_blank" rel="noopener">German missions / Ausw\u00e4rtiges Amt</a>.',
+  "/ireland-study-funds/": 'Source: <a href="https://www.irishimmigration.ie/coming-to-study-in-ireland/what-are-my-study-options/a-fee-paying-private-primary-or-secondary-school/information-on-student-finances/" target="_blank" rel="noopener">Irish Immigration \u2014 Information on Student Finances</a> (rechecked 11 December 2026).',
+  "/usa-f1-proof-of-funds/": 'Sources: <a href="https://studyinthestates.dhs.gov/students/prepare/financial-ability" target="_blank" rel="noopener">DHS Study in the States \u2014 financial ability</a> and the <a href="https://travel.state.gov/content/travel/en/us-visas/study/student-visa.html" target="_blank" rel="noopener">US Department of State student visa page</a> (checked 11 December 2026).',
   "/canada-proof-of-funds/": 'Source: <a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/study-permit/get-documents/financial-support.html" target="_blank" rel="noopener">IRCC financial support page</a>.',
 }
 
@@ -425,21 +434,29 @@ def build():
         ["United Kingdom", "£1,570 a month London / £1,203 outside, up to 9 months", "<a href='https://www.gov.uk/student-visa/money' target='_blank' rel='noopener'>Statement of Changes HC 584, from 30 November 2026</a>"],
         ["France", "€877.50 a month — €10,530 a year", "<a href='https://www.campusfrance.org/en' target='_blank' rel='noopener'>Decree 2026-526: 47% of the SMIC, from 1 August 2026</a>"],
         ["Australia", "A$29,710 a year + A$10,394 partner + A$4,449 per child", "<a href='https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/student-500' target='_blank' rel='noopener'>Legislative instrument amounts, from 10 May 2024</a>"],
-        ["Ireland", "€12,000 a year for living costs", "<a href='https://www.irishimmigration.ie/' target='_blank' rel='noopener'>Irish Immigration guidance, with 6-month statements</a>"],
+        ["Ireland", "€10,000 for the academic year (over 8 months); €833/mo capped at €6,665 (8 months or less)", "<a href='https://www.irishimmigration.ie/coming-to-study-in-ireland/what-are-my-study-options/a-fee-paying-private-primary-or-secondary-school/information-on-student-finances/' target='_blank' rel='noopener'>Irish Immigration student finances, with 6-month statements</a>"],
         ["Netherlands", "€1,130.77 a month for higher education — €13,569.24 a year", "<a href='https://ind.nl/en/residence-permits/study/residence-permit-for-study' target='_blank' rel='noopener'>IND study amounts 2026 (mbo: €928.58 a month)</a>"],
         ["Spain", "€600 a month — 100% of the IPREM; family adds 75% / 50%", "<a href='https://www.exteriores.gob.es/en/ServiciosAlCiudadano/Paginas/index.aspx' target='_blank' rel='noopener'>Spanish consulate checklists (Ministry of Foreign Affairs)</a>"],
         ["Italy", "€10,179.85 a year for university enrolment", "<a href='https://www.esteri.it/en/servizi-consolari-e-visti/ingressosoggiornoinitalia/visto-di-studio/' target='_blank' rel='noopener'>MAECI rules for academic years 2026/27 and 2027/28</a>"],
         ["New Zealand", "NZ$20,000 a year (NZ$1,667 a month under a year)", "<a href='https://www.immigration.govt.nz/new-zealand-visas/visas/visa/full-fee-paying-student-visa' target='_blank' rel='noopener'>Immigration New Zealand student fund requirements</a>"],
         ["Sweden", "SEK 10,656 a month + SEK 4,440 partner + SEK 2,664 per child", "<a href='https://www.migrationsverket.se/English/Private-individuals/Studying-in-Sweden.html' target='_blank' rel='noopener'>Swedish Migration Agency maintenance requirement, 2026 applications</a>"],
       ])
-      + note("<strong>The USA is not in the calculator, on purpose.</strong> The US sets no national figure: the amount that rules your F-1 application is the one printed on your Form I-20 by your school. Any site quoting a single 'USA proof of funds' number is inventing it. <strong>Japan is out for the same reason:</strong> the Immigration Services Agency sets no fixed yen amount — your school sets its own benchmark when it sponsors your Certificate of Eligibility.")
+      + note("<strong>The USA is not in the calculator, on purpose.</strong> The US sets no national figure: the amount that rules your F-1 application is the one printed on your Form I-20 by your school. Any site quoting a single 'USA proof of funds' number is inventing it \u2014 <a href=\"/usa-f1-proof-of-funds/\">work out your I-20 figure here</a>. <strong>Japan is out for the same reason:</strong> the Immigration Services Agency sets no fixed yen amount — your school sets its own benchmark when it sponsors your Certificate of Eligibility.")
       + '</section>'
       + '<section class="band band-white"><p class="eyebrow">Questions</p>'
       + faq_block()
       + '</section>'
+      + '<section class="band band-tint bleed"><p class="eyebrow">Start with your question</p>'
+      + h2("The four questions behind every refusal")
+      + '<div class="cards">'
+      + '<a class="card" href="/bank-statement-checklist/"><span class="card-title">What documents must I show?</span><span class="card-ex">Build your bank-statement checklist by destination \u2014 sponsor, large deposits, loans and all.</span><span class="card-go">Open \u2192</span></a>'
+      + '<a class="card" href="/whose-account-counts/"><span class="card-title">Whose account counts?</span><span class="card-ex">Parents, sponsors and loans \u2014 the accepted list differs by country, and the UK list is the strictest.</span><span class="card-go">Open \u2192</span></a>'
+      + '<a class="card" href="/seasoning-planner/"><span class="card-title">By when must the money be in?</span><span class="card-ex">The UK 28 days, Ireland and Canada six months \u2014 counted backwards from your application date.</span><span class="card-go">Open \u2192</span></a>'
+      + '<a class="card" href="/cheapest-destinations/"><span class="card-title">Which door is cheapest?</span><span class="card-ex">Every official living-cost figure compared honestly, caveats included.</span><span class="card-go">Open \u2192</span></a>'
+      + '</div></section>'
       + closing_band)
-    reg("/", "FundsProof — Student Visa Proof-of-Funds Calculator",
-        "Work out YOUR student-visa proof of funds across 11 destinations: course length, dependants and city in — the exact figure out, in EUR/GBP/CAD/AUD/NZD/SEK and in PKR, INR, BDT or NGN, plus the date the money must be in the account.",
+    reg("/", "Proof of Funds Calculator for Student Visa 2026 | FundsProof",
+        "Free proof-of-funds calculator for 11 student-visa destinations: your course, family and city in \u2014 your exact figure and money-in date out. No sign-up.",
         body, "appfaq")
 
     body = ('<section class="hero"><p class="kicker">The seasoning planner</p>'
@@ -462,7 +479,7 @@ def build():
       ])
       + warn("<strong>The deposit that kills applications:</strong> a large sum landing in the account shortly before applying, with no paper trail, is the single most common seasoning failure in every system above. If the money is a gift, a property sale or a loan, the document proving it (gift deed, sale deed, loan letter) is part of your proof — gather it the week the money moves, not the week you apply."))
     reg("/seasoning-planner/", "Seasoning Planner — When Must Your Visa Money Be In?",
-        "Count backwards from your application date: the UK's 28-day rule, Ireland's six months of statements, Canada's six months, Germany's blocked-account timing — your money-in date, worked out.",
+        "When must your visa money be in the account? UK 28-day rule, Ireland and Canada six months of statements, Germany blocked-account timing \u2014 counted backwards.",
         body, "app")
 
     body = ('<section class="hero"><p class="kicker">Germany</p>'
@@ -483,7 +500,7 @@ def build():
       + p("<strong>Provider fees (checked December 2026):</strong> opening a blocked account costs provider fees on top of €11,904 — e.g. Expatrio ≈ €227 and Fintiba ≈ €277.80 in the first year (information only, no recommendation, no affiliate links). Keep separate arrival cash for the first weeks, because blocked-account payouts start only after arrival and registration.")
       + note("Provider fees change constantly and differ by provider — compare them on the providers' own pages on the day you open the account. FundsProof deliberately prints no provider price table: it would be stale before it was read."))
     reg("/germany-blocked-account/", "Germany Blocked Account 2026 — €11,904 (€992 a Month)",
-        "Germany's student blocked account explained: €11,904 for the year at €992 a month, the Chancenkarte's €13,092, the blocking confirmation, buffers and fees, and the mistakes that cause refusals.",
+        "Germany blocked account 2026: \u20ac11,904 a year at \u20ac992 a month, Chancenkarte \u20ac13,092, blocking confirmation, provider fees and refusal mistakes.",
         body)
 
     body = ('<section class="hero"><p class="kicker">United Kingdom</p>'
@@ -506,7 +523,7 @@ def build():
       + p("Run your own dates through the <a href=\"/seasoning-planner/\">seasoning planner</a> — it counts the 28 days backwards from any application date you give it.")
       + warn("<strong>Whose account?</strong> For the UK the money must be in <em>your</em> account or a <em>parent's or legal guardian's</em> (with a birth certificate and their written consent). A sibling's, uncle's or family friend's account does not count, however genuine the support — see <a href=\"/whose-account-counts/\">whose account counts</a>."))
     reg("/uk-28-day-rule/", "UK Student Visa 28-Day Rule — £1,570 London / £1,203 Outside",
-        "The UK student visa money rule in full: £1,570 a month in London and £1,203 outside from 30 November 2026, up to 9 months, plus unpaid tuition — held for 28 consecutive days. Worked example and the dip rule.",
+        "UK student visa 28-day rule: \u00a31,570/month London, \u00a31,203 outside, up to 9 months plus unpaid tuition, held 28 days in a row. Worked example included.",
         body)
 
     body = ('<section class="hero"><p class="kicker">Canada</p>'
@@ -531,7 +548,7 @@ def build():
       + p("Quebec sets its own amounts through MIFI: CAD 24,617 for one person from 1 January 2026. Dependant amounts differ from the IRCC table above — do not apply the federal family rows to Quebec. Source: <a href=\"https://www.quebec.ca/en/education/study-quebec/required-conditions/costs-studies\" target=\"_blank\" rel=\"noopener\">official Quebec (Gouvernement du Québec) costs of studying page</a>.")
       + note("Canada also caps and selects: the proof-of-funds figure gets your file <em>considered</em>; it does not speak to the study-permit cap or your institution's attestation letter. Keep the three questions separate when you plan."))
     reg("/canada-proof-of-funds/", "Canada Proof of Funds 2026 — CAD 23,448 & IRCC Family Table",
-        "Canada's proof of funds from 1 September 2026: CAD 23,448 for a single student, the full family-size table to 7+, what tuition and travel add, the GIC route, and the six-month statement standard.",
+        "Canada proof of funds 2026: CAD 23,448 for one student from 1 Sep 2026, full IRCC family table, tuition and travel on top, GIC and 6-month statements.",
         body)
 
     body = ('<section class="hero"><p class="kicker">Australia</p>'
@@ -552,7 +569,7 @@ def build():
       + h2("What officers actually test")
       + p("The instrument sets no fixed holding period. What is tested is <strong>genuine access</strong>: that the money is really available to you, from a believable source. Education loans from recognised financial institutions are an accepted part of the picture in many markets; a large recent deposit with no story behind it is the standard problem, in Australia as everywhere."))
     reg("/australia-funds/", "Australia Student Visa Funds — A$29,710 + Family Amounts",
-        "Australia's subclass 500 financial stack: A$29,710 living, A$10,394 partner, A$4,449 per child, A$13,502 school costs, A$2,000 travel — plus the 2 October 2026 restriction on including family.",
+        "Australia student visa funds: A$29,710 living + A$10,394 partner + A$4,449 per child + school and travel costs, plus the Oct 2026 family restriction.",
         body)
 
     body = ('<section class="hero"><p class="kicker">France</p>'
@@ -570,7 +587,7 @@ def build():
       + p("The decree changed the amount, not the accepted proofs: a bank balance covering the year, a scholarship certificate stating amount and duration, a guarantor's signed commitment with their income evidence, or lawful employment income in France. Consulates commonly read the last three months of statements — a balance assembled the week before filing invites the obvious question.")
       + warn("<strong>Agency pages still quoting €615 are describing a dead rule.</strong> If your budget was built on €615 a month, it is €3,150 a year short before you have paid a single fee."))
     reg("/france-877-50/", "France Student Visa Funds 2026 — €877.50 a Month",
-        "France's student proof of funds rose from €615 to €877.50 a month on 1 August 2026 under Decree 2026-526 — now set at 47% of the SMIC, so it rises automatically. Who it hits, renewals included.",
+        "France student visa funds 2026: \u20ac877.50 a month from 1 Aug 2026 (47% of SMIC, Decree 2026-526) \u2014 up from \u20ac615. Renewals included.",
         body)
 
     body = ('<section class="hero"><p class="kicker">Compare</p>'
@@ -578,12 +595,12 @@ def build():
       '<p class="lede">"Cheapest" here means one thing only: the smallest living-cost figure a government will accept as proof. It is not the cheapest place to live, and it is never the only cost.</p></section>'
       + table(["Destination", "Living proof required", "In euros, roughly"], [
         ["Spain", "€600 × 12 = €7,200 a year (100% of IPREM)", "€7,200"],
+        ["Ireland", "€10,000 for the academic year (course over 8 months)", "€10,000"],
         ["Italy", "€10,179.85 a year (university enrolment)", "€10,180"],
         ["France", "€877.50 × 12 = €10,530 a year", "€10,530"],
         ["New Zealand", "NZ$20,000 a year", "≈ €10,800"],
         ["Germany", "€992 × 12 = €11,904 a year (blocked account)", "€11,904"],
         ["Sweden", "SEK 10,656 × 12 = SEK 127,872 a year", "≈ €11,900"],
-        ["Ireland", "€12,000 a year", "€12,000"],
         ["United Kingdom (outside London)", "£1,203 × 9 = £10,827 maximum", "≈ €12,400"],
         ["Netherlands", "€1,130.77 × 12 = €13,569.24 a year", "€13,569"],
         ["Canada", "CAD 23,448 for the first year", "≈ €14,500"],
@@ -593,7 +610,7 @@ def build():
       + p("Euro conversions are planning approximations at December 2026 rates — the ranking, not the decimal, is the point. Three honest warnings belong on any such table. <strong>First</strong>, the UK figures cap at nine months while others run twelve, so the UK rows flatter themselves. <strong>Second</strong>, tuition is excluded everywhere and dwarfs these figures at most universities. <strong>Third</strong>, a low proof figure attached to a country where you cannot legally work enough hours, or cannot bring your family, or cannot stay afterwards, may be the most expensive door on the list. Proof of funds is the entry ticket, not the journey.")
       + note("Destinations whose figures FundsProof could not verify against an official or primary source are not in this table. A shorter honest table beats a longer invented one."))
     reg("/cheapest-destinations/", "Cheapest Student Visa Proof of Funds Compared",
-        "The lowest official proof-of-funds figures compared honestly: France €10,530 a year, Germany €11,904, Ireland €12,000, UK 9-month caps, Canada CAD 23,448, Australia A$29,710 — with the caveats that matter.",
+        "Cheapest student visa proof of funds compared: Spain \u20ac7,200, Ireland \u20ac10,000, France \u20ac10,530, Germany \u20ac11,904 a year \u2014 caveats included.",
         body)
 
     body = ('<section class="hero"><p class="kicker">Sponsors</p>'
@@ -614,8 +631,8 @@ def build():
       + h2("Spain, the Netherlands, Sweden and New Zealand")
       + p("<strong>Spain</strong> accepts a notarised sponsorship letter from parents or legal guardians, with their employment evidence and bank statements. <strong>The Netherlands</strong> lets a person in the Netherlands finance your study — the IND publishes the income that financier must show, which depends on their own household. <strong>Sweden</strong> accepts your own bank assets, a scholarship, a student grant or loan from your home country, a sponsor, or employment income. <strong>New Zealand</strong> accepts your own funds, an acceptable sponsor, or a guarantor's financial undertaking — and can direct some applicants into its Funds Transfer Scheme, where a year of living money is held in a New Zealand account and released monthly.")
       + note("Everywhere: money borrowed informally and parked for the photo is the pattern visa officers are trained to see. If the money is genuinely a loan, use a bank's education loan — it comes with the one thing an informal loan never has: a letter."))
-    reg("/whose-account-counts/", "Whose Bank Account Counts for a Student Visa? Parents, Sponsors & Loans by Country",
-        "Whose money counts as proof of funds: the UK's strict you-or-parents rule, Canada's documented sponsor letter, Germany's blocked account, Australia's genuine-access test, France and Ireland's guarantor paper.",
+    reg("/whose-account-counts/", "Whose Bank Account Counts for a Student Visa? | FundsProof",
+        "Whose account counts as proof of funds: UK you-or-parents rule, Canada sponsor letter, Germany blocked account, Australia genuine-access test.",
         body)
 
     body = ('<section class="hero"><p class="kicker">Change log</p>'
@@ -628,12 +645,13 @@ def build():
         ["30 November 2026", "<strong>United Kingdom:</strong> London £1,529 → £1,570 a month; outside London £1,171 → £1,203 (HC 584). Dependant rates unchanged."],
         ["Through 2026", "<strong>Germany:</strong> no change — €992 a month / €11,904 a year held for a third year. A government bill points to a rise (around €1,075) from summer 2027; it is not law yet, and FundsProof does not plan on bills."],
         ["Academic years 2026/27–2027/28", "<strong>Italy (added to FundsProof 5 Dec 2026):</strong> the MAECI rules set the university-enrolment figure at €10,179.85 a year, up from €6,947.33 — verified on the Foreign Ministry's own pages, which is why Italy joins the calculator now."],
+        ["11 December 2026 (correction)", "<strong>Ireland figure corrected:</strong> FundsProof previously showed \u20ac12,000 a year for Ireland; checked against Irish Immigration's student-finances page on 11 December 2026, the official figure is <strong>\u20ac10,000 for the academic year</strong> (course over 8 months), or \u20ac833 a month capped at \u20ac6,665 for 8 months or less. The calculator, comparison table and new Ireland page now use the official figure."],
         ["December 2026 (correction)", "<strong>Canada statement window corrected:</strong> FundsProof previously described four months of statements for Canada; checked against IRCC in December 2026, the window is <strong>six months</strong> — the calculator, seasoning planner and Canada page now use six months."],
         ["2026 study amounts", "<strong>Netherlands, Sweden, Spain, New Zealand (added 5 Dec 2026):</strong> IND higher-education norm €1,130.77 a month for 2026; Sweden's maintenance requirement SEK 10,656 a month for 2026 applications; Spain still at 100% of an unchanged IPREM (€600 a month); New Zealand steady at NZ$20,000 a year."],
       ])
       + p("The lesson the log teaches: the figure that governs your application is the one in force on the day you file. A plan built in spring on last year's number is a plan to be refused in autumn — re-run the calculator in the month you actually apply."))
     reg("/2026-change-log/", "2026 Proof-of-Funds Change Log — Figures That Moved",
-        "Every 2026 proof-of-funds change in one dated log: France €615→€877.50 (1 Aug), Canada CAD 23,448 (1 Sep), Australia's family restriction (2 Oct), UK £1,570/£1,203 (30 Nov), Germany unchanged.",
+        "2026 proof-of-funds changes, dated: France \u20ac877.50 (1 Aug), Canada CAD 23,448 (1 Sep), UK \u00a31,570/\u00a31,203 (30 Nov), Ireland corrected to \u20ac10,000.",
         body)
 
     body = ('<section class="hero"><p class="kicker">About</p><h1>About FundsProof</h1></section>'
@@ -641,8 +659,8 @@ def build():
       + p("Every figure is taken from an official or primary source — IRCC's published table, the UK's Statement of Changes, the French decree, Australia's legislative instrument amounts, the BAföG-linked German rate, Irish Immigration guidance, the IND's study amounts, the Swedish Migration Agency's maintenance requirement, Spain's IPREM rule, Immigration New Zealand's fund requirements and the Italian Foreign Ministry's (MAECI) enrolment figure — and every page carries its checked date. Where a figure cannot be verified to that standard, it is left out rather than printed hopefully: Italy stayed out until 5 December 2026, when the €10,179.85 figure was confirmed on MAECI's own pages; the USA and Japan stay out because neither government publishes a national figure at all.")
       + p("Exchange rates in the calculator are <strong>planning rates that you can edit</strong>, prefilled with December 2026 approximations (the NZD and SEK rows were derived on 5 December 2026 from the ExchangeRate-API open endpoint's published cross rates). They are labelled as what they are; check the live rate before you move money.")
       + note("Planning figures, not immigration advice. FundsProof is an independent tool, not a government website and not a consultancy. Your visa office's published figure on the day you apply is the final word."))
-    reg("/about/", "About FundsProof — Sources, Method and What This Calculator Deliberately Leaves Out",
-        "About FundsProof: the proof-of-funds calculator built on official figures only, with editable planning exchange rates, and a deliberate policy of leaving unverified figures out.",
+    reg("/about/", "About FundsProof \u2014 Sources and Method",
+        "About FundsProof: a proof-of-funds calculator built on official figures only, with editable planning rates and unverified figures left out.",
         body)
 
     body = ('<section class="hero"><p class="kicker">Privacy</p><h1>Privacy</h1></section>'
@@ -651,7 +669,7 @@ def build():
       + p("Google Analytics (measurement ID G-2K72PP1KNB) loads on every page and reports anonymous, aggregated visits so we can see which pages help students.")
       + p("If you save a plan, it is stored only in your own browser's localStorage, on your own device. It is not sent to us; clearing your browser data deletes it.")
       + p("The first plan download in a browser session may open a sponsored tab (a Smartlink) alongside the download. The download itself is never blocked or delayed by it."))
-    reg("/privacy/", "Privacy — FundsProof", "FundsProof privacy: the calculator runs in your browser; nothing you enter is sent or stored.", body)
+    reg("/privacy/", "Privacy — FundsProof", "FundsProof privacy: the calculator runs in your browser, your saved plan stays on your device, and nothing you enter is sent to us.", body)
 
     body = ('<section class="hero"><p class="kicker">Netherlands</p>'
       "<h1>Netherlands study funds: the IND norm is €1,130.77 a month in 2026</h1>"
@@ -672,7 +690,7 @@ def build():
       + p("The study norm covers the student. A partner or children need their own residence route and their own means — the IND does not publish a simple per-person add-on to the study norm, which is why the calculator shows dependants for the Netherlands as a note rather than a number. Inventing one would be easy; it would also be wrong.")
       + note("The IND re-sets the study amounts every year. The figure that governs you is the one in force for your application year — re-check ind.nl in the month you apply."))
     reg("/netherlands-study-funds/", "Netherlands Student Funds 2026 — IND Norm €1,130.77 a Month",
-        "The Netherlands proof of funds for students: IND study amounts 2026 — €1,130.77 a month for hbo and university, €928.58 for mbo, the financier route and its income figures, and why there is no dependant add-on.",
+        "Netherlands student funds 2026: IND norm \u20ac1,130.77/month for hbo and university, \u20ac928.58 for mbo, financier route and dependant rules.",
         body)
 
     body = ('<section class="hero"><p class="kicker">Spain</p>'
@@ -693,7 +711,7 @@ def build():
       ])
       + warn("<strong>Cheap door, honest warning:</strong> €7,200 is the smallest proof figure in this site's table — but it is a floor set by an indicator that has been frozen since 2023, not a budget for living in Madrid or Barcelona. The visa test and the real cost of the year are different numbers; pass the first, plan for the second."))
     reg("/spain-iprem/", "Spain Student Visa Funds — €600 a Month (100% of IPREM)",
-        "Spain's student proof of funds explained: 100% of the IPREM = €600 a month in 2026, €450 for the first family member and €300 for each further one, prepaid-accommodation deduction, sponsorship letters and statement periods.",
+        "Spain student visa funds: 100% of IPREM = \u20ac600/month in 2026, +\u20ac450 first family member, +\u20ac300 each further one. Sponsorship and statements.",
         body)
 
     body = ('<section class="hero"><p class="kicker">Italy</p>'
@@ -711,7 +729,7 @@ def build():
       ])
       + note("Source: the Italian Ministry of Foreign Affairs' 'Study in Italy' guidance (esteri.it), checked 5 December 2026, with the same €10,179.85 figure on Italian embassy checklists for enrolment visas."))
     reg("/italy-10179-85/", "Italy Student Visa Funds 2026/27 — €10,179.85 a Year",
-        "Italy's student proof of funds, verified on the Foreign Ministry's own pages: €10,179.85 a year for university enrolment in 2026/27 and 2027/28, lawful traceable sources, family to the fourth degree, and why bank guarantees do not count.",
+        "Italy student visa funds 2026/27: \u20ac10,179.85 a year for university enrolment, traceable sources, family to the fourth degree, no bank guarantees.",
         body)
 
     body = ('<section class="hero"><p class="kicker">New Zealand</p>'
@@ -734,7 +752,7 @@ def build():
       ])
       + note("Studying for more than a year? You only need the first year's money in hand — but INZ says a credible plan for funding the later years (for example, evidence of family income) strengthens the application."))
     reg("/new-zealand-student-funds/", "New Zealand Student Visa Funds — NZ$20,000 a Year (INZ)",
-        "Immigration New Zealand's student fund requirements: NZ$20,000 a year for tertiary study, NZ$1,667 a month for shorter courses, NZ$17,000 for school students, tuition and outward travel on top, sponsors, guarantors and the Funds Transfer Scheme.",
+        "New Zealand student visa funds: NZ$20,000/year tertiary, NZ$1,667/month shorter courses, tuition and outward travel on top, Funds Transfer Scheme.",
         body)
 
     body = ('<section class="hero"><p class="kicker">Sweden</p>'
@@ -756,8 +774,127 @@ def build():
       ])
       + note("Source: the Swedish Migration Agency's page on residence permits for higher-education studies, checked 5 December 2026."))
     reg("/sweden-maintenance-requirement/", "Sweden Student Permit Funds 2026 — SEK 10,656 a Month",
-        "Sweden's maintenance requirement for study permits: SEK 10,656 a month for 2026 applications, plus SEK 4,440 for a partner and SEK 2,664 per child, shown for the whole permit period — free food and housing reductions explained.",
+        "Sweden student permit funds 2026: SEK 10,656/month for the whole permit, +SEK 4,440 partner, +SEK 2,664 per child. Food and housing reductions.",
         body)
+
+
+    body = ('<section class="hero"><p class="kicker">Ireland</p>'
+      "<h1>Ireland student visa proof of funds: \u20ac10,000 \u2014 not \u20ac12,000</h1>"
+      '<p class="lede">Half the internet quotes \u20ac12,000 for Ireland. Irish Immigration\u2019s own student-finances page says \u20ac10,000. This page follows the official figure \u2014 checked 11 December 2026 \u2014 and the statement rules that come with it.</p></section>'
+      + h2("The amounts (Irish Immigration, checked 11 December 2026)")
+      + table(["Your course", "Living funds to show"], [
+        ["Course resulting in residence of more than 8 months", "<strong>\u20ac10,000</strong> \u2014 immediate access, the estimated cost of living for one academic year"],
+        ["Course of 8 months or less", "<strong>\u20ac833 per month or \u20ac6,665 in total</strong>, whichever is the lesser"],
+        ["Each subsequent year of study", "Ready access to at least <strong>\u20ac10,000</strong> again, in addition to that year\u2019s course fees"],
+      ])
+      + p("Tuition is separate: the \u20ac10,000 is living money only, and course fees must be covered on top of it. For degree programmes, Irish Immigration also requires proof that fees have been paid to the college \u2014 where fees are below \u20ac6,000, the full amount must be paid in advance \u2014 and access to \u20ac3,000 at first registration, in addition to course fees. Run your course length through the <a href=\"/#calculator\">calculator</a>: it now uses the official \u20ac10,000 / \u20ac833 figures.")
+      + h2("The six-month statement rule")
+      + ul([
+        "An up-to-date bank statement showing money paid in and out over the <strong>last six months</strong> \u2014 required <strong>whether or not</strong> you are covering the costs yourself.",
+        "Statements must be on <strong>headed bank paper</strong>. Internet printouts are accepted only if every page is notarised by the bank and accompanied by a bank letter confirming authenticity. Handwritten entries are not accepted.",
+        "Your <strong>name, address, account number and account type</strong> must be visible on the statement.",
+        "Any <strong>large or irregular lodgement</strong> \u2014 a loan, a property sale, savings certificates \u2014 must be fully explained with documents.",
+        "A deposit or savings account statement needs a <strong>bank letter confirming you can take money out</strong> of that account. <strong>Credit cards are not accepted</strong> as evidence of finances.",
+      ])
+      + h2("If a sponsor is paying")
+      + p("List each sponsor and their relationship to you, with evidence of the link (birth or marriage certificates). For each sponsor: clear details of the support they will give and proof they can maintain themselves and their other family members \u2014 for example an employer letter plus three recent payslips, or business registration evidence \u2014 plus their own <strong>six months of bank statements</strong> under the same headed-paper rules.")
+      + h2("The education bond alternative (degree students only)")
+      + p("Degree-programme students (NFQ level 7\u201310 courses on the Interim List of Eligible Programmes) may instead lodge an <strong>education bond of at least \u20ac10,000</strong> with an approved student fee-payment service, held continuously from the visa application through registration in Ireland and released on arrival (or if the visa is refused). It replaces bank statements as proof of living funds, though a visa officer may still ask for additional evidence.")
+      + warn("<strong>Family members:</strong> in general, family members are not permitted to join a non-EEA student on student permission in Ireland \u2014 they must apply for a visa in their own right. Do not budget a spouse into the \u20ac10,000 figure.")
+      + '<div class="ad-slot" data-slot="page-mid"></div>\n'
+      + note("FundsProof previously showed \u20ac12,000 for Ireland; that was wrong against the official source and was corrected on 11 December 2026 \u2014 see the <a href=\"/2026-change-log/\">change log</a>. Build your document list with the <a href=\"/bank-statement-checklist/\">bank-statement checklist</a>."))
+    reg("/ireland-study-funds/", "Ireland Student Visa Proof of Funds 2026 \u2014 \u20ac10,000",
+        "Ireland student visa proof of funds: \u20ac10,000 over 8 months, \u20ac833/month capped \u20ac6,665 for shorter courses, 6-month statements and sponsors.",
+        body)
+
+    US_HTML = """
+<section class="tool" aria-label="USA F-1 I-20 funds calculator">
+<p class="eyebrow">Calculator</p>
+<h2>Work out your I-20 figure</h2>
+<div class="tool-grid">
+  <div class="field"><label for="us-total">First-year total printed on your Form I-20 (USD)</label>
+    <input type="number" id="us-total" min="0" placeholder="e.g. 48000"></div>
+  <div class="field"><label for="us-funding">Documented school funding / scholarship (USD, optional)</label>
+    <input type="number" id="us-funding" min="0" value="0"></div>
+  <div class="field"><label for="us-have">Funds you can already show (USD, optional)</label>
+    <input type="number" id="us-have" min="0" placeholder="Leave empty if none yet"></div>
+</div>
+<div class="result" id="us-result" aria-live="polite"></div>
+<p class="small">Your figures stay in this browser \u2014 nothing is sent anywhere. Guidance only, not immigration advice.</p>
+</section>
+<script src="/assets/js/tool.js"></script>
+"""
+    body = ('<section class="hero"><p class="kicker">United States</p>'
+      "<h1>USA F-1 proof of funds: there is no fixed amount \u2014 your I-20 is the amount</h1>"
+      '<p class="lede">Every other destination on this site publishes a national figure. The United States does not. The number that rules your F-1 application is the first-year total your school prints on your Form I-20 \u2014 so the honest calculator starts from your I-20, not from a made-up national number.</p></section>'
+      + US_HTML
+      + h2("How the I-20 figure is built")
+      + p("Before a school can issue your Form I-20, it must verify that you have documented funds for the first academic year: tuition and fees, living costs, books, insurance and any dependants, as estimated by that school for that programme. A community college and a private university in an expensive city therefore produce completely different \u201crequired balances\u201d \u2014 which is why any website quoting one \u201cUSA bank balance\u201d figure is inventing it. Documented school funding (a scholarship or assistantship award letter) reduces the amount you must show from your own or a sponsor\u2019s funds; the calculator above does that subtraction with your own numbers.")
+      + h2("What officers look for")
+      + ul([
+        "<strong>Ready funds for year one</strong> \u2014 money genuinely available now, in your name or a sponsor\u2019s, matching the I-20 total after school funding.",
+        "<strong>A believable source for later years</strong> \u2014 the same sponsor\u2019s ongoing income, a multi-year scholarship, or an approved education loan. A plan to earn it later, or to apply for a loan later, is not proof.",
+        "<strong>A sponsor who makes sense</strong> \u2014 who they are, their relationship to you, their income and their own obligations. A close relative with documented income carries more weight than a distant name with a large balance.",
+        "<strong>A money story, not a snapshot</strong> \u2014 there is no federal rule fixing how many months of statements to bring, but a balance that appeared days before the interview invites the obvious question. Statements showing the money built up or held over time, with large deposits explained, are the standard preparation.",
+      ])
+      + h2("Documents students typically prepare")
+      + ul([
+        "Signed Form I-20 and the SEVIS fee receipt.",
+        "Bank statements and/or a bank balance letter for the account(s) holding the study funds, in your or your sponsor\u2019s name.",
+        "Sponsor letter with identity document and proof of relationship, where a sponsor is paying.",
+        "Source-of-income evidence: employer letter, payslips, tax documents or business records.",
+        "Education loan sanction letter and scholarship/assistantship award letters, where they form part of the funding.",
+      ])
+      + '<div class="ad-slot" data-slot="page-mid"></div>\n'
+      + warn("<strong>Never alter a bank statement.</strong> FundsProof helps you organise genuine documents and understand the requirement; it will never help create or edit financial evidence. An altered statement can end this application and future ones.")
+      + note("Comparing destinations? The <a href=\"/cheapest-destinations/\">cheapest-doors table</a> covers the countries that do publish a figure, and the <a href=\"/bank-statement-checklist/\">statement checklist</a> builds your document list."))
+    reg("/usa-f1-proof-of-funds/", "USA F-1 Visa Proof of Funds \u2014 Your I-20 Amount",
+        "How much bank balance for a USA F-1 student visa? No fixed amount \u2014 your Form I-20 first-year total is the figure. Work out your gap with your own numbers.",
+        body, "app")
+
+    CK_HTML = """
+<section class="tool" aria-label="Bank statement checklist builder">
+<p class="eyebrow">Checklist builder</p>
+<h2>Build your checklist</h2>
+<div class="tool-grid">
+  <div class="field"><label for="ck-dest">Destination</label>
+    <select id="ck-dest">
+      <option value="uk">United Kingdom</option><option value="ireland">Ireland</option>
+      <option value="canada">Canada</option><option value="germany">Germany</option>
+      <option value="france">France</option><option value="australia">Australia</option>
+      <option value="usa">United States (F-1)</option><option value="netherlands">Netherlands</option>
+      <option value="spain">Spain</option><option value="italy">Italy</option>
+      <option value="newzealand">New Zealand</option><option value="sweden">Sweden</option>
+    </select></div>
+  <div class="field"><label for="ck-amount">Your required total (optional, e.g. \u00a319,827)</label>
+    <input type="text" id="ck-amount" placeholder="From the calculator"></div>
+  <div class="field"><label><input type="checkbox" id="ck-sponsor"> A sponsor / parent is paying</label></div>
+  <div class="field"><label><input type="checkbox" id="ck-deposit"> A large deposit landed in the account recently</label></div>
+  <div class="field"><label><input type="checkbox" id="ck-loan"> Part of the money is an education loan</label></div>
+  <div class="field"><label><input type="checkbox" id="ck-scholarship"> Part of the money is a scholarship</label></div>
+</div>
+<div class="result" id="ck-result" aria-live="polite"></div>
+<div class="plan-bar"><button type="button" class="btn" id="ck-download">Download my checklist (.txt)</button></div>
+<p class="small">Your checklist is built in this browser from your own choices \u2014 nothing is sent anywhere, and the download matches exactly what you see above.</p>
+</section>
+<script src="/assets/js/tool.js"></script>
+"""
+    body = ('<section class="hero"><p class="kicker">Documents</p>'
+      "<h1>Bank statement checklist for a student visa, by destination</h1>"
+      '<p class="lede">Visa officers read a bank statement as a story: whose money, how long it has been there, and where it came from. Tick your situation and this builder writes the exact document list for your destination \u2014 then download it and work through it.</p></section>'
+      + CK_HTML
+      + h2("The three questions every statement must answer")
+      + ul([
+        "<strong>Enough?</strong> The balance covers your required total \u2014 living costs plus unpaid tuition and travel where your destination adds them. <a href=\"/#calculator\">Work out your figure first</a>.",
+        "<strong>Long enough?</strong> The UK wants 28 consecutive days; Ireland and Canada read six months; France commonly three; Germany wants the blocked-account confirmation instead. The <a href=\"/seasoning-planner/\">seasoning planner</a> counts your dates backwards.",
+        "<strong>Whose, and from where?</strong> A parent\u2019s account needs relationship proof and consent where the rules require it \u2014 see <a href=\"/whose-account-counts/\">whose account counts</a> \u2014 and every large deposit needs its paper trail gathered the week the money moves.",
+      ])
+      + '<div class="ad-slot" data-slot="page-mid"></div>\n'
+      + warn("<strong>Organise genuine documents only.</strong> Never edit, retype or \u201cfix\u201d a bank statement, and never pay anyone who offers to. Submit only documents your bank itself issued \u2014 an altered statement can end this application and future ones.")
+      + note("This checklist is guidance built from the destination rules on this site (figures checked 5\u201311 December 2026 against official sources). Your visa office\u2019s own document list on the day you apply is the final word."))
+    reg("/bank-statement-checklist/", "Bank Statement Checklist for Student Visa | FundsProof",
+        "Build your student-visa bank-statement checklist by destination: statement window, sponsor documents, large-deposit paper trail, loan and scholarship letters.",
+        body, "app")
 
     html404 = head("Page not found — FundsProof", "This page does not exist on FundsProof.", "/404.html", noindex=True) + header("") + \
       '<section class="hero"><h1>That page does not add up</h1><p class="lede">The page you asked for does not exist. Start again from the <a href="/">calculator</a>.</p></section>' + footer()
@@ -770,7 +907,7 @@ def build():
         f.write(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u, _, _ in PAGES:
-        sm.append(f"<url><loc>{BASE}{u}</loc><lastmod>2026-12-08</lastmod></url>")
+        sm.append(f"<url><loc>{BASE}{u}</loc><lastmod>2026-12-11</lastmod></url>")
     sm.append("</urlset>")
     with open(os.path.join(ROOT, "sitemap.xml"), "w") as f: f.write("\n".join(sm) + "\n")
     with open(os.path.join(ROOT, INDEXNOW_KEY + ".txt"), "w") as f: f.write(INDEXNOW_KEY + "\n")

@@ -191,3 +191,8 @@ button,input,select,textarea{font:inherit}
   .reveal{opacity:1 !important;transform:none !important;transition:none !important}
   .have-bar{transition:none !important}
 }
+
+/* 11 Dec 2026 — checklist/USA tool results: 44px tick rows */
+.result ul{list-style:none;padding:0;margin:10px 0}
+.result li{margin:.45em 0}
+.result li label{display:flex;gap:9px;align-items:center;min-height:44px;padding:6px 0;cursor:pointer}

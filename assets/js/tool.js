@@ -22,7 +22,7 @@
       season: { kind: "statements", months: 3 } },
     australia: { name: "Australia", cur: "AUD", sym: "$", base: 29710, spouse: 10394,
       child: 4449, school: 13502, travel: 2000, season: { kind: "none", days: 0 } },
-    ireland: { name: "Ireland", cur: "EUR", sym: "€", monthly: 1000, capMonths: 12,
+    ireland: { name: "Ireland", cur: "EUR", sym: "€", capMonths: 12,
       season: { kind: "statements", months: 6 } },
     netherlands: { name: "Netherlands", cur: "EUR", sym: "€", monthly: 1130.77, capMonths: 12,
       season: { kind: "none", days: 0 } },
@@ -108,6 +108,19 @@
       var people = 1 + (spouse ? 1 : 0) + children;
       dep += d.travel * people;
       lines.push(["Travel costs — " + people + " × A$2,000 (the figure Home Affairs uses in its examples)", d.travel * people]);
+    } else if (destKey === "ireland") {
+      /* Irish Immigration (checked 11 Dec 2026): courses over 8 months need
+         immediate access to at least €10,000 for the academic year; courses
+         of 8 months or less need €833/month or €6,665 in total, whichever
+         is the lesser. */
+      if (months <= 8) {
+        living = Math.min(833 * months, 6665);
+        lines.push(["Living costs \u2014 " + months + " month" + (months > 1 ? "s" : "") + " at \u20ac833 (capped at \u20ac6,665 for courses of 8 months or less)", living]);
+      } else {
+        living = 10000;
+        lines.push(["Living costs \u2014 \u20ac10,000 for the academic year (course over 8 months)", living]);
+      }
+      if (spouse || children > 0) lines.push(["Dependants", 0]);
     } else if (d.annual) {
       var am = Math.min(months, d.capMonths);
       living = d.annual * am / 12;
@@ -231,7 +244,61 @@
   var QUEBEC_NOTE = "Quebec: Quebec uses its own amounts through MIFI — CAD 24,617 for one person from 1 January 2026. Dependant amounts differ from the IRCC table; check the official Quebec source.";
   function resolveDownloadPlan(saved, current) { return saved || current; }
   function isSavedDownload(saved, current) { return !!saved; }
-  var api = { DEST: DEST, RATES: RATES, computeFunds: computeFunds, seasoning: seasoning, fmt: fmt, addDays: addDays, addMonths: addMonths, timelineModel: timelineModel, statementChecklist: statementChecklist, fmtMoneyStr: fmtMoneyStr, shortfall: shortfall, QUEBEC_SINGLE: QUEBEC_SINGLE, QUEBEC_NOTE: QUEBEC_NOTE, resolveDownloadPlan: resolveDownloadPlan, isSavedDownload: isSavedDownload };
+  /* USA F-1: no national figure \u2014 the I-20 first-year total, minus
+     documented school funding, is the amount to show as ready funds. */
+  function i20Gap(i20Total, schoolFunding, available) {
+    var total = Math.max(0, Number(i20Total) || 0);
+    var funding = Math.min(total, Math.max(0, Number(schoolFunding) || 0));
+    var need = total - funding;
+    var have = (available === null || available === undefined || available === "" || isNaN(Number(available))) ? null : Math.max(0, Number(available));
+    return { total: total, funding: funding, need: need, have: have,
+      gap: have === null ? null : Math.max(0, need - have),
+      surplus: have === null ? null : Math.max(0, have - need) };
+  }
+
+  var STATEMENT_WINDOWS = {
+    uk: "28 consecutive days at or above the full amount, with the statement closing-balance date within 31 days before you apply",
+    ireland: "the last 6 months, on headed bank paper (internet printouts only if every page is notarised by the bank with an authenticity letter)",
+    canada: "the past 6 months, showing where the money came from",
+    france: "commonly the last 3 months (consulates set their own lists)",
+    germany: "no statement window \u2014 the blocking confirmation for the blocked account is the core proof",
+    australia: "no fixed window \u2014 evidence of genuine access and the source of the funds",
+    netherlands: "no fixed window \u2014 evidence the IND study norm amount is genuinely available",
+    spain: "your consulate's own list (several ask for 6 months, others 3)",
+    italy: "no fixed window \u2014 account activity showing lawful, traceable family finances",
+    newzealand: "no fixed window \u2014 funds from a source Immigration New Zealand can confirm",
+    sweden: "no fixed window \u2014 maintenance covered for the whole permit period",
+    usa: "no federal window \u2014 statements matching the first-year total on your Form I-20"
+  };
+  var CHECKLIST_DESTS = { uk: "United Kingdom", ireland: "Ireland", canada: "Canada", france: "France",
+    germany: "Germany", australia: "Australia", netherlands: "Netherlands", spain: "Spain",
+    italy: "Italy", newzealand: "New Zealand", sweden: "Sweden", usa: "United States (F-1)" };
+
+  /* Bank-statement checklist from the visitor's own choices. Organises
+     genuine documents only \u2014 it never creates or alters a statement. */
+  function buildChecklist(o) {
+    o = o || {};
+    var dest = CHECKLIST_DESTS[o.dest] ? o.dest : "uk";
+    var items = [];
+    items.push("Genuine bank-issued statement(s) for " + CHECKLIST_DESTS[dest] + " covering: " + STATEMENT_WINDOWS[dest]);
+    items.push("Account holder name, account number, bank name and currency visible on every statement");
+    if (o.amount) items.push("Balance at or above " + o.amount + " on every day of the required window \u2014 no dips below the line");
+    else items.push("Balance at or above your required total on every day of the required window \u2014 no dips below the line (run the FundsProof calculator for your figure)");
+    if (o.sponsor) {
+      items.push("Sponsor's signed letter: relationship to you, amount of support, and for how long");
+      items.push("Proof of relationship (birth/marriage certificate or family registration document)");
+      items.push("Sponsor's own bank statements for the same window, plus income proof (employer letter and recent payslips, or business registration and tax documents)");
+      items.push("Sponsor's identity document copy");
+    }
+    if (o.largeDeposit) items.push("Paper trail for every large or irregular deposit: sale deed, gift deed, loan letter or savings record showing where the money came from");
+    if (o.loan) items.push("Education loan sanction letter from the bank, stating amount and that it covers tuition/living costs");
+    if (o.scholarship) items.push("Scholarship award letter stating amount, duration and what it covers");
+    items.push("Certified English translation of any document not in English (or the destination's accepted language)");
+    items.push("Never edit, retype or 'fix' a bank statement \u2014 submit only documents your bank itself issued; an altered statement can end the application and future ones");
+    return items;
+  }
+
+  var api = { DEST: DEST, RATES: RATES, computeFunds: computeFunds, seasoning: seasoning, fmt: fmt, addDays: addDays, addMonths: addMonths, timelineModel: timelineModel, statementChecklist: statementChecklist, fmtMoneyStr: fmtMoneyStr, shortfall: shortfall, QUEBEC_SINGLE: QUEBEC_SINGLE, QUEBEC_NOTE: QUEBEC_NOTE, resolveDownloadPlan: resolveDownloadPlan, isSavedDownload: isSavedDownload, i20Gap: i20Gap, buildChecklist: buildChecklist };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
 
   function el(id) { return document.getElementById(id); }
@@ -281,7 +348,7 @@
     if (dest === "germany") html += '<p class="small">Opening a blocked account costs provider fees on top of \u20ac11,904 \u2014 e.g. Expatrio \u2248 \u20ac227 and Fintiba \u2248 \u20ac277.80 in the first year (fees checked December 2026; information only, no recommendation). Keep separate arrival cash for the first weeks, because blocked-account payouts start only after arrival and registration.</p>';
     if (dest === "germany") html += '<p class="small">Germany proves the first year only: €992 a month, €11,904 for 12 months. A longer course is re-proven at residence-permit renewal. A spouse joining you needs their own livelihood proof on top — embassies commonly look for a further €992 a month equivalent; confirm the exact ask with your German mission.</p>';
     if (dest === "france") html += '<p class="small">France: €877.50 a month since 1 August 2026 (47% of the gross SMIC — the figure now moves with the minimum wage). Family members are not covered by the student figure; a spouse normally comes on their own status.</p>';
-    if (dest === "ireland") html += '<p class="small">Ireland: €12,000 a year for living costs, on top of tuition, evidenced with six months of bank statements.</p>';
+    if (dest === "ireland") html += '<p class="small">Ireland: \u20ac10,000 for the academic year if your course runs over 8 months (\u20ac833 a month, capped at \u20ac6,665, for 8 months or less), on top of tuition, evidenced with six months of bank statements. Family members generally need their own permission \u2014 see the Ireland page.</p>';
     if (dest === "netherlands") html += '<p class="small">Netherlands: the IND study norm for higher education (hbo/university) in 2026 is €1,130.77 a month — €13,569.24 for 12 months. The secondary/vocational (mbo) norm is lower, €928.58 a month. A partner or children need their own separate means on top; the IND publishes financier amounts rather than a simple per-person add-on, so check ind.nl for your family case.</p>';
     if (dest === "spain") html += '<p class="small">Spain: the student figure is 100% of the IPREM — €600 a month in 2026 — with 75% of IPREM (€450) for the first accompanying family member and 50% (€300) for each further one, per the Spanish consulates\u2019 published checklists. Prepaid accommodation for the whole stay can be deducted. Consulates set their own evidence lists; expect recent bank statements.</p>';
     if (dest === "italy" && o.months < 12) html += '<p class="small">Italy publishes an annual amount for the first year of enrolment. If your course is shorter, confirm with your consulate whether a pro-rated amount is accepted before relying on the lower figure.</p>';
@@ -566,6 +633,55 @@
         el(id).addEventListener("change", renderSeason);
       });
       renderSeason();
+    }
+    if (el("us-total")) {
+      var renderUS = function () {
+        var r = i20Gap(parseFloat(el("us-total").value), parseFloat(el("us-funding").value), el("us-have").value === "" ? null : parseFloat(el("us-have").value));
+        var html = "";
+        if (r.total <= 0) html = '<p class="small">Enter the first-year total printed on your Form I-20 to see the amount you must show.</p>';
+        else {
+          html += '<p class="big-figure">Ready funds to show: $' + r.need.toLocaleString("en-US") + "</p>";
+          html += '<p class="small">I-20 first-year total $' + r.total.toLocaleString("en-US") + " minus documented school funding $" + r.funding.toLocaleString("en-US") + ".</p>";
+          if (r.gap !== null && r.gap > 0) html += '<p class="big-figure">You still need $' + r.gap.toLocaleString("en-US") + " more</p>";
+          else if (r.surplus !== null) html += '<p class="small">Your available funds cover the I-20 figure with $' + r.surplus.toLocaleString("en-US") + " to spare \u2014 keep the buffer; exchange rates move.</p>";
+        }
+        el("us-result").innerHTML = html;
+      };
+      ["us-total", "us-funding", "us-have"].forEach(function (id) {
+        el(id).addEventListener("input", renderUS); el(id).addEventListener("change", renderUS);
+      });
+      renderUS();
+    }
+    if (el("ck-dest")) {
+      var currentChecklist = [];
+      var renderChecklist = function () {
+        currentChecklist = buildChecklist({
+          dest: el("ck-dest").value,
+          amount: el("ck-amount").value.trim(),
+          sponsor: el("ck-sponsor").checked,
+          largeDeposit: el("ck-deposit").checked,
+          loan: el("ck-loan").checked,
+          scholarship: el("ck-scholarship").checked
+        });
+        el("ck-result").innerHTML = "<ul>" + currentChecklist.map(function (t) {
+          return '<li><label><input type="checkbox"><span>' + t + "</span></label></li>";
+        }).join("") + "</ul>";
+      };
+      ["ck-dest", "ck-amount", "ck-sponsor", "ck-deposit", "ck-loan", "ck-scholarship"].forEach(function (id) {
+        el(id).addEventListener("input", renderChecklist); el(id).addEventListener("change", renderChecklist);
+      });
+      if (el("ck-download")) el("ck-download").addEventListener("click", function () {
+        var text = "FundsProof \u2014 my bank-statement checklist\n\n" +
+          currentChecklist.map(function (t) { return "[ ] " + t; }).join("\n") +
+          "\n\nGuidance only, not immigration advice. Confirm your visa office's own document list before you apply.\nhttps://fundsproof.pages.dev/bank-statement-checklist/\n";
+        var blob = new Blob([text], { type: "text/plain" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "fundsproof-bank-statement-checklist.txt";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      });
+      renderChecklist();
     }
   });
 })();

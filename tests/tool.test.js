@@ -26,7 +26,7 @@ eq(cf("uk", { months: 9, tier: "london" }).total, 14130, "UK London 9mo £14,130
 eq(cf("uk", { months: 9, tier: "outside" }).total, 10827, "UK outside London 9mo £10,827");
 eq(cf("uk", { months: 9, tier: "london", spouse: true }).total, 21735, "UK London 9mo + dependant £21,735");
 eq(cf("france", { months: 12 }).total, 10530, "France 12mo €10,530");
-eq(cf("ireland", { months: 12 }).total, 12000, "Ireland 12mo €12,000");
+eq(cf("ireland", { months: 12 }).total, 10000, "Ireland 12mo \u20ac10,000 (official figure, corrected 11 Dec 2026)");
 eq(cf("netherlands", { months: 12 }).total, 13569, "Netherlands 12mo €13,569");
 eq(cf("spain", { months: 12 }).total, 7200, "Spain 12mo €7,200");
 eq(cf("italy", { months: 12 }).total, 10180, "Italy 12mo €10,180 (rounded from €10,179.85)");
@@ -136,6 +136,33 @@ const priv = fs.readFileSync(path.join(__dirname, "..", "privacy", "index.html")
 includes(priv, "G-2K72PP1KNB", "privacy page discloses Google Analytics ID");
 includes(priv, "localStorage", "privacy page discloses localStorage plan storage");
 includes(priv, "sponsored tab", "privacy page discloses the sponsored tab on first download");
+
+/* ---- Part 4: 11 Dec 2026 enhancement + SEO pass ---- */
+eq(cf("ireland", { months: 6 }).total, 4998, "Ireland 6mo = 6 x \u20ac833 = \u20ac4,998");
+eq(cf("ireland", { months: 8 }).total, 6664, "Ireland 8mo = 8 x \u20ac833 = \u20ac6,664 (lesser of monthly sum and \u20ac6,665 cap) — capped at \u20ac6,665");
+eq(cf("ireland", { months: 9 }).total, 10000, "Ireland 9mo (over 8) = \u20ac10,000 academic year");
+const us1 = api.i20Gap(48000, 10000, 30000);
+eq(us1.need, 38000, "I-20 need: 48000 - 10000 funding = 38000");
+eq(us1.gap, 8000, "I-20 gap: 38000 - 30000 available = 8000");
+eq(api.i20Gap(48000, 0, 50000).surplus, 2000, "I-20 surplus: 50000 - 48000 = 2000");
+eq(api.i20Gap(48000, 60000, null).need, 0, "school funding capped at I-20 total");
+eq(api.i20Gap(48000, 0, null).gap, null, "no available figure hides the gap");
+const ckIE = api.buildChecklist({ dest: "ireland", amount: "\u20ac10,000", sponsor: true, largeDeposit: true });
+ok(ckIE.some(t => t.indexOf("6 months") !== -1), "Ireland checklist carries the 6-month window");
+ok(ckIE.some(t => t.indexOf("\u20ac10,000") !== -1), "checklist carries the visitor's own amount");
+ok(ckIE.some(t => t.indexOf("Sponsor") !== -1), "sponsor toggle adds sponsor documents");
+ok(ckIE.some(t => t.indexOf("large or irregular") !== -1), "large-deposit toggle adds the paper trail");
+ok(ckIE.some(t => t.indexOf("Never edit") !== -1), "checklist carries the never-alter warning");
+const ckUK = api.buildChecklist({ dest: "uk" });
+ok(ckUK.some(t => t.indexOf("28 consecutive days") !== -1), "UK checklist carries the 28-day rule");
+ok(!ckUK.some(t => t.indexOf("Sponsor's signed") !== -1), "no sponsor items when toggle off");
+const iePage = fs.readFileSync(path.join(__dirname, "..", "ireland-study-funds", "index.html"), "utf8");
+includes(iePage, "\u20ac10,000", "Ireland page carries the official figure");
+const usPage = fs.readFileSync(path.join(__dirname, "..", "usa-f1-proof-of-funds", "index.html"), "utf8");
+includes(usPage, 'id="us-total"', "USA page carries the I-20 calculator");
+const ckPage = fs.readFileSync(path.join(__dirname, "..", "bank-statement-checklist", "index.html"), "utf8");
+includes(ckPage, 'id="ck-download"', "checklist page carries the download button");
+ok(home.indexOf("\u20ac12,000 a year for living costs") === -1, "homepage no longer shows the wrong Ireland figure");
 
 console.log(pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

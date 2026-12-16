@@ -94,8 +94,8 @@ gtag('config', 'G-2K72PP1KNB');
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css?v=20261216b7">
 {extra}</head>
 """
 
@@ -203,7 +203,7 @@ def footer():
     <p class="foot-note">Planning figures, not immigration advice. Amounts checked on {CHECKED_LONG} against official sources named on each page. Exchange rates shown are editable planning rates, not live rates. The figure your visa office applies on the day you submit is the one that counts.</p>
   </div>
 </footer>
-<script src="/assets/js/ads.js" defer></script>
+<script src="/assets/js/ads.js?v=20261216b7" defer></script>
 <script src="/assets/js/reveal.js" defer></script>
 </body>
 </html>
@@ -305,7 +305,7 @@ def reg(path, title, desc, body, schema="page"):
         extra += schema_breadcrumb(title, path)
     if path in SOURCE_LINES:
         body = body + '<p class="checked-line">Figures checked 5 December 2026 against official sources. ' + SOURCE_LINES[path] + "</p>"
-    html = head(title, desc, path, extra) + header(path) + AD_TOP + body + AD_BOT + (directory() if path == "/" else "") + footer()
+    html = head(title, desc, path, extra) + header(path) + body + '<div class="ad-slot" data-slot="native"></div>\n' + AD_BOT + AD_TOP + (directory() if path == "/" else "") + footer()
     out = os.path.join(ROOT, path.strip("/"), "index.html") if path != "/" else os.path.join(ROOT, "index.html")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w") as f: f.write(html)

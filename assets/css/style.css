@@ -259,3 +259,20 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--rb-soft);border-
 .hero-band .hero-free strong{color:var(--rb-brand)}
 .stat .lab,.proof-note,.hero-band .proof-note{color:#4a4238}
 @media (max-width:700px){.header-in{flex-direction:row;align-items:center}}
+
+/* 18 Dec REA pass: ease, search, accessibility, one ad slot */
+.skip-link{position:absolute;left:-9999px;top:0;background:#111;color:#fff;padding:12px 18px;z-index:99;border-radius:0 0 10px 0}
+.skip-link:focus{left:0}
+:focus-visible{outline:3px solid #111;outline-offset:2px}
+.fp-search{max-width:720px;margin:18px auto 6px;text-align:left}
+.fp-search label{display:block;font-weight:700;margin-bottom:6px}
+.fp-search input{width:100%;min-height:56px;font-size:18px;padding:12px 16px;border:2px solid #111;border-radius:12px;box-sizing:border-box;background:#fff;color:#111}
+.fp-results{list-style:none;margin:8px 0 0;padding:0}
+.fp-results li a{display:block;padding:14px 16px;background:#fff;color:#111;border:1px solid #ddd;border-radius:10px;margin-top:6px;font-weight:600;text-decoration:none}
+.fp-results .fp-none{padding:10px 4px}
+.fp-steps{display:flex;gap:10px;flex-wrap:wrap;list-style:none;padding:0;margin:14px auto;max-width:720px}
+.fp-steps li{flex:1 1 180px;background:#fff;border:2px solid #F57F17;border-radius:12px;padding:12px 14px;font-size:17px}
+.ad-slot:not(.filled){min-height:0!important;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.fp-steps{flex-wrap:nowrap}.fp-steps li{flex:1 1 0;font-size:15px;padding:10px}
+@media(max-width:560px){.fp-steps li{font-size:13.5px;padding:8px 6px;text-align:center}.fp-search{margin-top:10px}}
